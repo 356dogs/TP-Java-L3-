@@ -5,18 +5,18 @@ import java.util.ArrayList;
 
 public class Mission {
     private String nom;
-    private CorpCeleste corpCeleste;
+    private CorpsCeleste corpCeleste;
     private LocalDate date;
     private int budget;
     private DirecteurMission directeurMission;
-    private ArrayList<Engin> ListeVehiculesMission;
+    private ArrayList<Engins> ListeVehiculesMission;
     private ArrayList<Zone> ListeZonesMission;
     private String etat;
     private Boolean missionReussie; // 70% de taux de decouverte des zones du corps celeste
 
     private static int compteurMissionsEnCours = 0;
 
-    public Mission(String nom, CorpCeleste corpCeleste, LocalDate date, int budget, DirecteurMission directeurMission) {
+    public Mission(String nom, CorpsCeleste corpCeleste, LocalDate date, int budget, DirecteurMission directeurMission) {
         this.nom = nom;
         this.corpCeleste = corpCeleste;
         this.date = date;
