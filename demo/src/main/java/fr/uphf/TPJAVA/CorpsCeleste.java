@@ -15,22 +15,6 @@ public class CorpsCeleste extends Zone {
         this.atmosphere = atmosphere;
     }
 
-    // Getters and setters
-    public String getNom() {
-        return nom;
-    }
-
-    public void setNom(String nom) {
-        this.nom = nom;
-    }
-
-    public boolean isAtmosphere() {
-        return atmosphere;
-    }
-
-    public void setAtmosphere(boolean atmosphere) {
-        this.atmosphere = atmosphere;
-    }
 
     
 }

@@ -13,7 +13,7 @@ public class Mission {
     private LocalDate date;
     private int budget;
     private DirecteurMission directeurMission;
-    private ArrayList<Engin> ListeVehiculesMission;
+    private ArrayList<Engins> ListeVehiculesMission;
     private ArrayList<Zone> ListeZonesMission;
     private String etat;
     private Boolean missionReussie; // 70% de taux de decouverte des zones du corps celeste
