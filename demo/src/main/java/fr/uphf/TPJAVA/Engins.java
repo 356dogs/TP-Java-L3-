@@ -1,6 +1,6 @@
-package fr.uphf.lamiffdu59;
+package fr.uphf.TPJAVA;
 
-public class Engins {
+public abstract class Engins {
 
     private int id;
     private String nom;

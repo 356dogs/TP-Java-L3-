@@ -1,4 +1,4 @@
-package fr.uphf.lamiffdu59;
+package fr.uphf.TPJAVA;
 
 public class Cadet extends Personne {
     public Cadet(int id, String nom, String prenom, String telephone) {

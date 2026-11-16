@@ -1,4 +1,4 @@
-package fr.uphf.lamiffdu59;
+package fr.uphf.TPJAVA;
 
 import java.util.ArrayList;
 

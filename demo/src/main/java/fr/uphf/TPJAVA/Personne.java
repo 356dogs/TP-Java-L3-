@@ -1,4 +1,4 @@
-package fr.uphf.lamiffdu59;
+package fr.uphf.TPJAVA;
 
 public abstract class Personne {
     private int id;
@@ -13,7 +13,7 @@ public abstract class Personne {
         this.telephone = telephone;
     }
 
-    // Getters and setters
+    // Getters et setters
     public int getId() {return id;}
 
     public void setId(int id) {

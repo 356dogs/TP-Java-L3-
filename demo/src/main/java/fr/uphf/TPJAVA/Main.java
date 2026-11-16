@@ -1,4 +1,4 @@
-package fr.uphf.lamiffdu59;
+package fr.uphf.TPJAVA;
 
 public class Main {
     public static void main(String[] args) {
