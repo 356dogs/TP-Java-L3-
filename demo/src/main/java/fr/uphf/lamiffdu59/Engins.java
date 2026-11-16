@@ -16,25 +16,5 @@ public class Engins {
         this.etat = etat;
     }
 
-    // Getters and setters
-    public int getId() {
-        return id;
-    }
-
-    public String getNom() {
-        return nom;
-    }
-
-    public int getX() {
-        return x;
-    }
-
-    public int getY() {
-        return y;
-    }
-
-    public String getEtat() {
-        return etat;
-    }
     
 }
