@@ -18,6 +18,18 @@ public class Zone {
         this.interet = interet;
     }
 
+    public boolean EstDejaVisiterPar(String typeVehicule) {
+    for (Engins engin : explore) {
+        if ("Rover".equalsIgnoreCase(typeVehicule) && engin instanceof Rovers) {
+            return true;
+        }
+        if ("Drone".equalsIgnoreCase(typeVehicule) && engin instanceof Drones) {
+            return true;
+        }
+    }
+    return false;
+}
+
 
 
 }
