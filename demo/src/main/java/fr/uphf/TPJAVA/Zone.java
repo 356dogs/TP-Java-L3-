@@ -8,6 +8,7 @@ public class Zone {
     private int y;
     private String terrain;
     private int interet;
+    private boolean cartographie;
     ArrayList<Engins> explore = new ArrayList<Engins>();
 
 
@@ -16,6 +17,19 @@ public class Zone {
         this.y = y;
         this.terrain = terrain;
         this.interet = interet;
+        this.cartographie = false;
+    }
+
+    public int getX() {
+        return x;
+    }
+
+    public int getY() {
+        return y;
+    }
+
+    public String getTerrain() {
+        return terrain;
     }
 
     public boolean EstDejaVisiterPar(String typeVehicule) {
@@ -31,5 +45,51 @@ public class Zone {
 }
 
 
+    public void estExplorer(Engins engin) {
+        if (this.getX() == engin.getX() && this.getY() == engin.getY()) {
+            System.out.println("Exploration de la zone : " + this.getTerrain());
+            this.explore.add(engin);
+        } 
+        else {
+            System.out.println(engin.getNom() + " n'est pas dans la bonne zone.");
+        }
+    }
 
+
+    public String echantillon(String terrain){
+        if (this.terrain == "plaine") {
+            return "roche";
+        } 
+        else if (this.terrain == "cratère") {
+            return "masse";
+        } 
+        else if (this.terrain == "falaise") {
+            return "poussière";
+        } 
+        else if (this.terrain == "glace") {
+            return "glace";
+        }
+        else {
+            return "terrain inconnu : aucun échantillons trouvés.";
+        }
+    }
+
+
+    public boolean estCartographier(Engins engin) {
+        if (this.getX() == engin.getX() && this.getY() == engin.getY()) {
+            if(!this.explore.contains(engin)){
+                this.cartographie = true;
+                System.out.println("Cartographie de la zone : " + this.getTerrain());
+                return true;
+            }
+            else{
+                System.out.println(engin.getNom() + " a déjà exploré cette zone.");
+                return false;
+            }
+        } 
+        else {
+            System.out.println(engin.getNom() + " n'est pas dans la bonne zone.");
+            return false;
+        }
+    }
 }
