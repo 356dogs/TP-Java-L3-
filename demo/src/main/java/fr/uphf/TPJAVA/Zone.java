@@ -34,6 +34,18 @@ public class Zone {
         return terrain;
     }
 
+    public boolean EstDejaVisiterPar(String typeVehicule) {
+    for (Engins engin : explore) {
+        if ("Rover".equalsIgnoreCase(typeVehicule) && engin instanceof Rovers) {
+            return true;
+        }
+        if ("Drone".equalsIgnoreCase(typeVehicule) && engin instanceof Drones) {
+            return true;
+        }
+    }
+    return false;
+}
+
 
     public void estExplorer(Engins engin) {
         if (this.getX() == engin.getX() && this.getY() == engin.getY()) {
