@@ -33,7 +33,7 @@ public class Zone {
     }
 
 
-    public void explorer(Engins engin) {
+    public void estExplorer(Engins engin) {
         if (this.getX() == engin.getX() && this.getY() == engin.getY()) {
             System.out.println("Exploration de la zone : " + this.getTerrain());
             this.explore.add(engin);
@@ -63,7 +63,7 @@ public class Zone {
     }
 
 
-    public boolean cartographie(Engins engin) {
+    public boolean estCartographier(Engins engin) {
         if (this.getX() == engin.getX() && this.getY() == engin.getY()) {
             if(!this.explore.contains(engin)){
                 this.cartographie = true;
