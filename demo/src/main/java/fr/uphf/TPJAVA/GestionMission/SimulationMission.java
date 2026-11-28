@@ -1,78 +1,105 @@
 package fr.uphf.TPJAVA.GestionMission;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+import fr.uphf.TPJAVA.Drones;
 import fr.uphf.TPJAVA.Engins;
 import fr.uphf.TPJAVA.Parametre;
 import fr.uphf.TPJAVA.Zone;
 
 public class SimulationMission {
-    private static int compteurMission = 0;
-    private static int compteurMissionLancee = 0;
-    
-    private int id;
-    private Mission mission;
+    private final Mission mission;
+    private final Random aleatoire;
+    private int echecsCritique;
 
     public SimulationMission(Mission mission) {
-        this.id = compteurMission;
-        SimulationMission.compteurMission++;
-        this.mission = java.util.Objects.requireNonNull(mission, "La mission ne peut pas être null.");
+        this.mission = mission;
+        this.aleatoire = new Random(Parametre.getGraine());
+        this.echecsCritque = 0; 
     }
 
     public boolean lancerSimulation() {
-        List<Engins> vehicules = mission.getListeVehiculesMission();
-
-        if (this.mission.getListeZone().isEmpty()) {
+        if (mission.isTerminee()) {
+            throw new IllegalStateException("Cette mission a déjà été terminée.");
+        }
+        if (mission.getListeZone().isEmpty()) {
             throw new IllegalStateException("La mission doit contenir au moins une zone.");
         }
 
-        pointsRecoltes = 0;
-        terminee = false;
-        reussie = false;
-        Random aleatoire = new Random(Parametre.getGraine());
-        compteurMissionLancee++;
-
         for (Zone zone : mission.getListeZone()) {
-            //TODO check la vie des vehicules et rater la mission si les vehicules 
-
-            mission.pointsRecoltes += zone.getInteret();
-            String echantillon = zone.echantillon(zone.getTerrain());
-            if (!echantillon.startsWith("terrain inconnu")) {
-                echantillonsRecoltes.add(echantillon);
+            List<Engins> operationnels = vehiculesOperationnels();
+            if (operationnels.isEmpty()) {
+                return terminer(false);
             }
 
-            boolean peutPasser = false;
+            Engins engin = operationnels.get(aleatoire.nextInt(operationnels.size()));
+            int lancer = aleatoire.nextInt(100);
+            int seuilCritique = Parametre.getChanceEchecCritique();
+            int seuilMineur = seuilCritique + Parametre.getChanceEchecMineur();
 
-            while (!peutPasser) {
-                int lancer = aleatoire.nextInt(101);
-                
-                //check si on ne peut pas passer (echec critique)
-                if(lancer <= Parametre.getChanceEchecCritique()) // echec critique
-                {
-                    this.mission.getListeVehiculesMission().
+            if (lancer < seuilCritique) {
+                echecsCritiques++;
+                engin.perdreDurabilite();
+                if (aDepasseLeSeuilDEchec() || vehiculesOperationnels().isEmpty()) {
+                    return terminer(false);
                 }
-                else if(lancer <= Parametre.getChanceEchecCritique() + Parametre.getChanceEchecMineur()) // echec mineur
-                // on aditionne echec critique et echec mineur (sait que lancer se situe entre getChanceCritique + 1 et 100 donc il faut ajouter getChanceEchecCritque pour ne pas faire de sur comptage)
-                {
-                    
-                    peutPasser = true;
-                }
-                else //réussite, on a le droit de passer de zone et de lancer pour découvrir une zone
-                {
-                    //TODO faire le lancer et code de la découverte
+                continue;
+            }
 
+            boolean reussiteNormale = lancer >= seuilMineur;
+            if (!reussiteNormale) {
+                engin.perdreDurabilite();
+            }
 
-                    peutPasser = true;
-                }
+            String echantillon = engin.explorer(zone);
+            zone.marquerCommeLootee();
+            zone.visiteZone(engin);
+            mission.addPointsRecoltes(zone.getInteret());
+            if (echantillon != null) {
+                mission.ajouterEchantillonRecolte(echantillon);
+            }
+
+            if (reussiteNormale) {
+                lancerScanBonus();
+            }
+
+            if (vehiculesOperationnels().isEmpty()) {
+                return terminer(false);
             }
         }
 
-        this.mission.setTerminee(true);
-        this.mission.setReussie(true);
-        return true;
+        return terminer(true);
     }
 
+    private boolean aDepasseLeSeuilDEchec() {
+        return echecsCritiques * 100 > mission.getListeZone().size() * Parametre.getTauxChanceEchechMission();
+    }
+
+    private void lancerScanBonus() {
+        List<Drones> dronesOperationnels = new ArrayList<>();
+        for (Engins engin : vehiculesOperationnels()) {
+            if (engin instanceof Drones) {
+                dronesOperationnels.add((Drones) engin);
+            }
+        }
+        if (dronesOperationnels.isEmpty()) {
+            return;
+        }
+
+        Zone zonePotentielle = mission.getCorpsCeleste().scannerZonePotentielle(aleatoire);
+        if (zonePotentielle != null) {
+            Drones drone = dronesOperationnels.get(aleatoire.nextInt(dronesOperationnels.size()));
+            drone.scannerZone(zonePotentielle);
+            zonePotentielle.visiteZone(drone);
+        }
+    }
+
+    private boolean terminer(boolean reussie) {
+        mission.getCorpsCeleste().mettreAJourPourcentageVisite();
+        mission.setReussie(reussie);
+        mission.setTerminee(true);
+        return reussie;
+    }
 }

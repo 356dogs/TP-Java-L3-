@@ -1,33 +1,79 @@
 package fr.uphf.TPJAVA;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 import java.util.logging.Logger;
 
 public class Zone {
     private static final Logger LOGGER = Logger.getLogger(Zone.class.getName());
 
-    private int x;
-    private int y;
-    private String terrain;
-    private int interet;
+    private final String terrain;
+    private final int interet;
     private boolean cartographie;
-    ArrayList<Engins> explore = new ArrayList<Engins>();
+    private boolean lootee;
+    private final List<Engins> explore = new ArrayList<>();
 
-
-    public Zone(int x, int y, String terrain, int interet) {
-        this.x = x;
-        this.y = y;
-        this.terrain = terrain;
+    public Zone(String terrain, int interet) {
+        this.terrain = Objects.requireNonNull(terrain, "Le terrain ne peut pas être null.");
         this.interet = interet;
-        this.cartographie = false;
     }
 
-    public int getX() {
-        return x;
+    public Zone(int interet) {
+        this("inconnu", interet);
     }
 
-    public int getY() {
-        return y;
+    public boolean EstDejaVisiterPar(String typeVehicule) {
+        if ("Rover".equalsIgnoreCase(typeVehicule)) {
+            return estDejaVisiteePar(Rovers.class);
+        }
+        if ("Drone".equalsIgnoreCase(typeVehicule)) {
+            return estDejaVisiteePar(Drones.class);
+        }
+        return false;
+    }
+
+    public boolean estDejaVisiteePar(Class<? extends Engins> typeVehicule) {
+        Objects.requireNonNull(typeVehicule, "Le type de véhicule ne peut pas être null.");
+        return explore.stream().anyMatch(typeVehicule::isInstance);
+    }
+
+    public void visiteZone(Engins engin) {
+        explore.add(Objects.requireNonNull(engin, "Le véhicule ne peut pas être null."));
+    }
+
+    public String echantillon(String terrain) {
+        if ("plaine".equalsIgnoreCase(terrain)) {
+            return "roche";
+        }
+        if ("cratère".equalsIgnoreCase(terrain)) {
+            return "masse";
+        }
+        if ("falaise".equalsIgnoreCase(terrain)) {
+            return "poussière";
+        }
+        if ("glace".equalsIgnoreCase(terrain)) {
+            return "glace";
+        }
+        LOGGER.warning("Terrain inconnu : " + terrain);
+        return "-1";
+    }
+
+    public boolean aEteCartographie() {
+        return cartographie;
+    }
+
+    public void cartographier() {
+        cartographie = true;
+    }
+
+    public boolean estLootee() {
+        return lootee;
+    }
+
+    public void marquerCommeLootee() {
+        lootee = true;
     }
 
     public String getTerrain() {
@@ -38,65 +84,7 @@ public class Zone {
         return interet;
     }
 
-    public boolean EstDejaVisiterPar(String typeVehicule) {
-    for (Engins engin : explore) {
-        if ("Rover".equalsIgnoreCase(typeVehicule) && engin instanceof Rovers) {
-            return true;
-        }
-        if ("Drone".equalsIgnoreCase(typeVehicule) && engin instanceof Drones) {
-            return true;
-        }
-    }
-    return false;
-}
-
-
-    public void estExplorer(Engins engin) {
-        if (this.getX() == engin.getX() && this.getY() == engin.getY()) {
-            LOGGER.info("Exploration de la zone : " + this.getTerrain());
-            this.explore.add(engin);
-        } 
-        else {
-            LOGGER.warning(engin.getNom() + " n'est pas dans la bonne zone.");
-        }
-    }
-
-
-    public String echantillon(String terrain){
-        if ("plaine".equalsIgnoreCase(terrain)) {
-            return "roche";
-        }
-        else if ("cratère".equalsIgnoreCase(terrain)) {
-            return "masse";
-        }
-        else if ("falaise".equalsIgnoreCase(terrain)) {
-            return "poussière";
-        }
-        else if ("glace".equalsIgnoreCase(terrain)) {
-            return "glace";
-        }
-        else {
-            LOGGER.warning("-1");
-            return "-1";
-        }
-    }
-
-
-    public boolean estCartographier(Engins engin) {
-        if (this.getX() == engin.getX() && this.getY() == engin.getY()) {
-            if(!this.explore.contains(engin)){
-                this.cartographie = true;
-                LOGGER.info("Cartographie de la zone : " + this.getTerrain());
-                return true;
-            }
-            else{
-                LOGGER.info(engin.getNom() + " a déjà exploré cette zone.");
-                return false;
-            }
-        } 
-        else {
-            LOGGER.warning(engin.getNom() + " n'est pas dans la bonne zone.");
-            return false;
-        }
+    public List<Engins> getEnginsQuiOntExplore() {
+        return Collections.unmodifiableList(explore);
     }
 }

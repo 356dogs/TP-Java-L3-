@@ -14,43 +14,46 @@ import fr.uphf.TPJAVA.Operateur;
 import fr.uphf.TPJAVA.Zone;
 
 public class Mission {
-    private String nom;
-    private CorpsCeleste corpCeleste;
-    private LocalDate date;
+    String nom;
+    LocalDate date;
+    int budget;
 
-    private int budget;
-
-    //Personnel
+    // Personnel
     private DirecteurMission directeurMission;
     private Operateur operateurMission;
     private ArrayList<Cadet> listeCadetMission = new ArrayList<>();
 
+    // Parmetres de mission.
+    private CorpsCeleste corpCeleste;
     private ArrayList<Engins> ListeVehiculesMission;
     private ArrayList<Zone> ListeZonesMission;
     private String etat;
-    private int pointsRecoltes;
-    private final List<String> echantillonsRecoltes = new ArrayList<>();
-    private boolean terminee;
-    private boolean reussie;
-    private int pointsRecolte = 0; // compteur de points de science récolté lors de la mission.
-
+    private List<String> echantillonsRecoltes = new ArrayList<>();
+    private double dureeEtapeMission; //durée de la mission
+    private boolean terminee = false;
+    private boolean reussie = false;
+    private int pointsRecolte = 0;
+    // compteur de points de science récolté lors de la mission.
+    
     private static int compteurMissionsEnCours = 0;
 
     public Mission(String nom, CorpsCeleste corpCeleste, LocalDate date, int budget, DirecteurMission directeurMission) {
         this.nom = nom;
-        this.corpCeleste = corpCeleste;
+        this.corpCeleste = Objects.requireNonNull(corpCeleste, "Le corps céleste ne peut pas être null.");
         this.date = date;
         this.budget = budget;
         this.directeurMission = directeurMission;
         this.ListeVehiculesMission = new ArrayList<Engins>();
         this.ListeZonesMission = new ArrayList<Zone>();
-        this.etat = "En cours";
-        this.reussie = false;
+        this.etat = "Planifié pour le " + date + ".";
         compteurMissionsEnCours++;
+
+        //calcul de la durée de la mission
     }
 
-    public ArrayList<Zone> getListeZone()
-    {return this.ListeZonesMission;}
+    public List<Zone> getListeZone() {
+        return Collections.unmodifiableList(ListeZonesMission);
+    }
 
 
     public List<Engins> getListeVehiculesMission() {
@@ -62,27 +65,54 @@ public class Mission {
     }
 
     public void ajouterZone(Zone zone) {
-        ListeZonesMission.add(Objects.requireNonNull(zone, "La zone ne peut pas être null."));
+        Zone zoneValidee = Objects.requireNonNull(zone, "La zone ne peut pas être null.");
+        if (!ListeZonesMission.contains(zoneValidee)) {
+            ListeZonesMission.add(zoneValidee);
+            corpCeleste.ajouterZone(zoneValidee);
+        }
     }
 
-    public int getPointsRecoltes() {return pointsRecoltes;}
-    public void addPointsRecoltes(int points){this.pointsRecolte += points;}
+    public boolean aUnVehiculeOperationel() {
+        return ListeVehiculesMission.stream().anyMatch(Engins::estOperationel);
+    }
 
-    public void setTerminee(boolean terminee){this.terminee = terminee;}
-    public boolean isTerminee() {return terminee;}
+    public int getPointsRecoltes() {
+        return this.pointsRecolte;
+    }
 
-    public boolean isReussie() {return this.reussie;}
-	public void setReussie(boolean reussie) {this.reussie = reussie;}
+    public void addPointsRecoltes(int points) {
+        this.pointsRecolte += points;
+    }
+
+    public List<String> getEchantillonsRecoltes() {
+        return Collections.unmodifiableList(echantillonsRecoltes);
+    }
+
+    public void ajouterEchantillonRecolte(String echantillon) {
+        echantillonsRecoltes.add(Objects.requireNonNull(echantillon, "L'échantillon ne peut pas être null."));
+    }
+
+    public void setTerminee(boolean terminee) {
+        this.terminee = terminee;
+    }
+
+    public boolean isTerminee() {
+        return terminee;
+    }
+
+    public boolean isReussie() {
+        return this.reussie;
+    }
+
+    public void setReussie(boolean reussie) {
+        this.reussie = reussie;
+    }
+
+    public CorpsCeleste getCorpsCeleste() {
+        return this.corpCeleste;
+    }
+
 
     //todo override toString() pour afficher les détails de la mission planifié
-
-    
-
-
-
-
-
-
-
 
 }

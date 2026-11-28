@@ -1,11 +1,17 @@
 package fr.uphf.TPJAVA;
 
-public class Drones extends Engins {
-    
+public final class Drones extends Engins {
+    public Drones(int id, String nom, String etat) {
+        super(id, nom, etat);
+    }
 
+    public void scannerZone(Zone zone) {
+        zone.cartographier();
+    }
 
-
-    public Drones(int id, String nom, int x, int y, String etat) {
-        super(id, nom, x, y, etat);
+    @Override
+    public String explorer(Zone zone) {
+        scannerZone(zone);
+        return null;
     }
 }

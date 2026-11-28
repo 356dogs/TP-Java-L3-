@@ -1,20 +1,17 @@
 package fr.uphf.TPJAVA;
 
 public abstract class Engins {
-
     private int id;
     private String nom;
     private int x;
     private int y;
     private String etat;
-    private int PV = 3;
+    private int durabilite = 6;
 
-    public Engins(int id, String nom, int x, int y, String etat) {
+    public Engins(int id, String nom, String etat) {
         this.id = id;
         this.nom = nom;
-        this.x = x;
-        this.y = y;
-        this.etat = etat;
+        this.etat = etat == null || etat.trim().isEmpty() ? "operationel" : etat;
     }
 
     public String getNom() {
@@ -33,14 +30,28 @@ public abstract class Engins {
         return y;
     }
 
-    public int getPV() {
-        return PV;
+    public int getDurabiliteResante() {
+        return durabilite;
     }
 
-    public void perdrePV() {
-        if (PV > 0) {
-            PV--;
+    public int getDurabiliteRestante() {
+        return durabilite;
+    }
+
+    public void perdreDurabilite() {
+        if (durabilite > 0) {
+            durabilite--;
+            if (durabilite == 0) {
+                this.etat = "en panne";
+            }
+        } else {
+            this.etat = "en panne";
         }
     }
-    
+
+    public boolean estOperationel() {
+        return durabilite > 0 && "operationel".equalsIgnoreCase(etat);
+    }
+
+    public abstract String explorer(Zone zone);
 }
