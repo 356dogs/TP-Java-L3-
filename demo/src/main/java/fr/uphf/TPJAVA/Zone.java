@@ -1,8 +1,10 @@
 package fr.uphf.TPJAVA;
 
 import java.util.ArrayList;
+import java.util.logging.Logger;
 
 public class Zone {
+    private static final Logger LOGGER = Logger.getLogger(Zone.class.getName());
 
     private int x;
     private int y;
@@ -51,11 +53,11 @@ public class Zone {
 
     public void estExplorer(Engins engin) {
         if (this.getX() == engin.getX() && this.getY() == engin.getY()) {
-            System.out.println("Exploration de la zone : " + this.getTerrain());
+            LOGGER.info("Exploration de la zone : " + this.getTerrain());
             this.explore.add(engin);
         } 
         else {
-            System.out.println(engin.getNom() + " n'est pas dans la bonne zone.");
+            LOGGER.warning(engin.getNom() + " n'est pas dans la bonne zone.");
         }
     }
 
@@ -74,7 +76,8 @@ public class Zone {
             return "glace";
         }
         else {
-            return "terrain inconnu : aucun échantillons trouvés.";
+            LOGGER.warning("-1");
+            return "-1";
         }
     }
 
@@ -83,16 +86,16 @@ public class Zone {
         if (this.getX() == engin.getX() && this.getY() == engin.getY()) {
             if(!this.explore.contains(engin)){
                 this.cartographie = true;
-                System.out.println("Cartographie de la zone : " + this.getTerrain());
+                LOGGER.info("Cartographie de la zone : " + this.getTerrain());
                 return true;
             }
             else{
-                System.out.println(engin.getNom() + " a déjà exploré cette zone.");
+                LOGGER.info(engin.getNom() + " a déjà exploré cette zone.");
                 return false;
             }
         } 
         else {
-            System.out.println(engin.getNom() + " n'est pas dans la bonne zone.");
+            LOGGER.warning(engin.getNom() + " n'est pas dans la bonne zone.");
             return false;
         }
     }

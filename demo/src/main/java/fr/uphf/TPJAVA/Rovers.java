@@ -1,6 +1,9 @@
 package fr.uphf.TPJAVA;
 
+import java.util.logging.Logger;
+
 public class Rovers extends Engins {
+    private static final Logger LOGGER = Logger.getLogger(Rovers.class.getName());
 
     public String echantillon;
     
@@ -13,20 +16,20 @@ public class Rovers extends Engins {
         if (zone.getX() == x && zone.getY() == y) {
             if (!zone.explore.contains(this)) {
                 String z = zone.echantillon(zone.getTerrain());
-                if (!z.equals("terrain inconnu : aucun échantillons trouvés.")) {
+                if (!z.equals("-1")) {
                     this.echantillon = z;
-                    System.out.println("Prélèvement effectué : " + this.echantillon);
+                    LOGGER.info("Prélèvement effectué : " + this.echantillon);
                 } 
                 else {
-                    System.out.println(z);
+                    LOGGER.warning(z);
                 }
             }   
             else{
-                System.out.println("Le rover a déjà exploré cette zone.");
+                LOGGER.info("Le rover a déjà exploré cette zone.");
             }
         }
         else{
-            System.out.println("Le rover a été perdu.");
+            LOGGER.warning("Le rover a été perdu.");
         }
         
     }
