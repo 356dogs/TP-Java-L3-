@@ -5,3 +5,11 @@ demo/target/classes/fr/uphf/TPJAVA/Rovers.class
 demo/target/classes/fr/uphf/TPJAVA/Zone.class
 demo/target/classes/fr/uphf/TPJAVA/GestionMission/Mission.class
 demo/target/classes/fr/uphf/TPJAVA/GestionMission/SimulationMission.class
+demo/target/classes/fr/uphf/TPJAVA/BoiteAOutil.class
+demo/target/classes/fr/uphf/TPJAVA/Cadet.class
+demo/target/classes/fr/uphf/TPJAVA/DirecteurMission.class
+demo/target/classes/fr/uphf/TPJAVA/Main.class
+demo/target/classes/fr/uphf/TPJAVA/Operateur.class
+demo/target/classes/fr/uphf/TPJAVA/Parametre.class
+demo/target/classes/fr/uphf/TPJAVA/Personne.class
+demo/target/classes/fr/uphf/TPJAVA/GestionMission/GestionMission.class

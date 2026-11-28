@@ -32,6 +32,10 @@ public class Zone {
         return terrain;
     }
 
+    public int getInteret() {
+        return interet;
+    }
+
     public boolean EstDejaVisiterPar(String typeVehicule) {
     for (Engins engin : explore) {
         if ("Rover".equalsIgnoreCase(typeVehicule) && engin instanceof Rovers) {
@@ -57,16 +61,16 @@ public class Zone {
 
 
     public String echantillon(String terrain){
-        if (this.terrain == "plaine") {
+        if ("plaine".equalsIgnoreCase(terrain)) {
             return "roche";
-        } 
-        else if (this.terrain == "cratère") {
+        }
+        else if ("cratère".equalsIgnoreCase(terrain)) {
             return "masse";
-        } 
-        else if (this.terrain == "falaise") {
+        }
+        else if ("falaise".equalsIgnoreCase(terrain)) {
             return "poussière";
-        } 
-        else if (this.terrain == "glace") {
+        }
+        else if ("glace".equalsIgnoreCase(terrain)) {
             return "glace";
         }
         else {

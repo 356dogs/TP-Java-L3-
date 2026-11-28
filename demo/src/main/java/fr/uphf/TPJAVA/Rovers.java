@@ -9,7 +9,6 @@ public class Rovers extends Engins {
         this.echantillon = echantillon;
     }
 
-
     public void prelevement(int x, int y, Zone zone) {
         if (zone.getX() == x && zone.getY() == y) {
             if (!zone.explore.contains(this)) {
