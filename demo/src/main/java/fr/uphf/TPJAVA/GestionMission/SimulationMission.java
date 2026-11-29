@@ -1,10 +1,12 @@
 package fr.uphf.TPJAVA.GestionMission;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
-import fr.uphf.TPJAVA.Drones;
+import java.util.Objects;
+import java.util.Optional;
+
+import fr.uphf.TPJAVA.BoiteAOutil;
+import fr.uphf.TPJAVA.Echantillon;
 import fr.uphf.TPJAVA.Engins;
 import fr.uphf.TPJAVA.Parametre;
 import fr.uphf.TPJAVA.Zone;
@@ -12,12 +14,12 @@ import fr.uphf.TPJAVA.Zone;
 public class SimulationMission {
     private final Mission mission;
     private final Random aleatoire;
-    private int echecsCritique;
+    private int echecsCritiques;
 
     public SimulationMission(Mission mission) {
         this.mission = mission;
         this.aleatoire = new Random(Parametre.getGraine());
-        this.echecsCritque = 0; 
+        this.echecsCritiques = 0;
     }
 
     public boolean lancerSimulation() {
@@ -29,77 +31,42 @@ public class SimulationMission {
         }
 
         for (Zone zone : mission.getListeZone()) {
-            List<Engins> operationnels = vehiculesOperationnels();
-            if (operationnels.isEmpty()) {
-                return terminer(false);
+            Engins vehiculeChoisi = BoiteAOutil.getRandomEnginDispo(mission.getListeVehiculesMission());
+            if (vehiculeChoisi == null) {
+                //aucun vehicules dispo fin de la mission de manière prémature
+                return terminer();
             }
 
-            Engins engin = operationnels.get(aleatoire.nextInt(operationnels.size()));
             int lancer = aleatoire.nextInt(100);
-            int seuilCritique = Parametre.getChanceEchecCritique();
-            int seuilMineur = seuilCritique + Parametre.getChanceEchecMineur();
 
-            if (lancer < seuilCritique) {
-                echecsCritiques++;
-                engin.perdreDurabilite();
-                if (aDepasseLeSeuilDEchec() || vehiculesOperationnels().isEmpty()) {
-                    return terminer(false);
-                }
+            if (lancer <= Parametre.getChanceEchecCritique()) {
+                this.echecsCritiques++;
+                vehiculeChoisi.perdreDurabilite();
                 continue;
+            } 
+            else if (lancer <= Parametre.getChanceEchecMineur()) {
+                vehiculeChoisi.perdreDurabilite();
             }
 
-            boolean reussiteNormale = lancer >= seuilMineur;
-            if (!reussiteNormale) {
-                engin.perdreDurabilite();
-            }
-
-            String echantillon = engin.explorer(zone);
-            zone.marquerCommeLootee();
-            zone.visiteZone(engin);
-            mission.addPointsRecoltes(zone.getInteret());
-            if (echantillon != null) {
-                mission.ajouterEchantillonRecolte(echantillon);
-            }
-
-            if (reussiteNormale) {
-                lancerScanBonus();
-            }
-
-            if (vehiculesOperationnels().isEmpty()) {
-                return terminer(false);
+            Optional<Echantillon> ech = vehiculeChoisi.explorerZone(zone);
+            if(!ech.isEmpty())
+            {    
+                mission.ajouterEchantillonRecolte(ech.get());
             }
         }
 
-        return terminer(true);
+        return terminer();
     }
 
     private boolean aDepasseLeSeuilDEchec() {
         return echecsCritiques * 100 > mission.getListeZone().size() * Parametre.getTauxChanceEchechMission();
     }
 
-    private void lancerScanBonus() {
-        List<Drones> dronesOperationnels = new ArrayList<>();
-        for (Engins engin : vehiculesOperationnels()) {
-            if (engin instanceof Drones) {
-                dronesOperationnels.add((Drones) engin);
-            }
-        }
-        if (dronesOperationnels.isEmpty()) {
-            return;
-        }
-
-        Zone zonePotentielle = mission.getCorpsCeleste().scannerZonePotentielle(aleatoire);
-        if (zonePotentielle != null) {
-            Drones drone = dronesOperationnels.get(aleatoire.nextInt(dronesOperationnels.size()));
-            drone.scannerZone(zonePotentielle);
-            zonePotentielle.visiteZone(drone);
-        }
-    }
-
-    private boolean terminer(boolean reussie) {
+    private synchronized boolean terminer() 
+    {
         mission.getCorpsCeleste().mettreAJourPourcentageVisite();
-        mission.setReussie(reussie);
+        mission.setReussie(aDepasseLeSeuilDEchec());
         mission.setTerminee(true);
-        return reussie;
+        return mission.isReussie();
     }
 }

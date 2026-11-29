@@ -9,6 +9,7 @@ import java.util.Objects;
 import fr.uphf.TPJAVA.Cadet;
 import fr.uphf.TPJAVA.CorpsCeleste;
 import fr.uphf.TPJAVA.DirecteurMission;
+import fr.uphf.TPJAVA.Echantillon;
 import fr.uphf.TPJAVA.Engins;
 import fr.uphf.TPJAVA.Operateur;
 import fr.uphf.TPJAVA.Zone;
@@ -28,7 +29,7 @@ public class Mission {
     private ArrayList<Engins> ListeVehiculesMission;
     private ArrayList<Zone> ListeZonesMission;
     private String etat;
-    private List<String> echantillonsRecoltes = new ArrayList<>();
+    private List<Echantillon> echantillonsRecoltes = new ArrayList<>();
     private double dureeEtapeMission; //durée de la mission
     private boolean terminee = false;
     private boolean reussie = false;
@@ -55,9 +56,8 @@ public class Mission {
         return Collections.unmodifiableList(ListeZonesMission);
     }
 
-
-    public List<Engins> getListeVehiculesMission() {
-        return Collections.unmodifiableList(ListeVehiculesMission);
+    public ArrayList<Engins> getListeVehiculesMission() {
+        return this.ListeVehiculesMission;
     }
 
     public void ajouterVehicule(Engins vehicule) {
@@ -84,12 +84,14 @@ public class Mission {
         this.pointsRecolte += points;
     }
 
-    public List<String> getEchantillonsRecoltes() {
+    public List<Echantillon> getEchantillonsRecoltes() {
         return Collections.unmodifiableList(echantillonsRecoltes);
     }
 
-    public void ajouterEchantillonRecolte(String echantillon) {
-        echantillonsRecoltes.add(Objects.requireNonNull(echantillon, "L'échantillon ne peut pas être null."));
+    public void ajouterEchantillonRecolte(Echantillon echantillon) {
+        Echantillon echantillonValide = Objects.requireNonNull(echantillon, "L'échantillon ne peut pas être null.");
+        echantillonsRecoltes.add(echantillonValide);
+        addPointsRecoltes(echantillonValide.getInteret());
     }
 
     public void setTerminee(boolean terminee) {

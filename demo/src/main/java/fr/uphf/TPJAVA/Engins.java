@@ -1,18 +1,20 @@
 package fr.uphf.TPJAVA;
 
+import java.util.Optional;
+
 public abstract class Engins {
     private int id;
     private String nom;
-    private int x;
-    private int y;
     private String etat;
     private int durabilite = 6;
 
     public Engins(int id, String nom, String etat) {
         this.id = id;
         this.nom = nom;
-        this.etat = etat == null || etat.trim().isEmpty() ? "operationel" : etat;
+        this.etat = "operationel";
     }
+
+    public abstract Optional<Echantillon> explorerZone(Zone zone);
 
     public String getNom() {
         return nom;
@@ -22,13 +24,8 @@ public abstract class Engins {
         this.nom = nom;
     }
 
-    public int getX() {
-        return x;
-    }
-
-    public int getY() {
-        return y;
-    }
+    public int getID()
+    {return this.id;}
 
     public int getDurabiliteResante() {
         return durabilite;
@@ -52,6 +49,4 @@ public abstract class Engins {
     public boolean estOperationel() {
         return durabilite > 0 && "operationel".equalsIgnoreCase(etat);
     }
-
-    public abstract String explorer(Zone zone);
 }

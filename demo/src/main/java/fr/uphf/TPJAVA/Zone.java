@@ -4,24 +4,51 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.logging.Logger;
 
 public class Zone {
-    private static final Logger LOGGER = Logger.getLogger(Zone.class.getName());
-
+    private static int compteurNBZones = 0;
+    private final int id;
+    private final CorpsCeleste corpsCeleste;
     private final String terrain;
-    private final int interet;
+    private final Echantillon echantillonPotentiel;
     private boolean cartographie;
     private boolean lootee;
     private final List<Engins> explore = new ArrayList<>();
 
     public Zone(String terrain, int interet) {
+        this(null, terrain, interet);
+    }
+
+    private Zone(CorpsCeleste astre, String terrain, int interet) {
         this.terrain = Objects.requireNonNull(terrain, "Le terrain ne peut pas être null.");
-        this.interet = interet;
+        this.corpsCeleste = astre;
+        this.echantillonPotentiel = new Echantillon(typeEchantillonPour(terrain), interet);
+        compteurNBZones++;
+        this.id = compteurNBZones;
     }
 
     public Zone(int interet) {
         this("inconnu", interet);
+    }
+
+    public Zone(CorpsCeleste astre, int interet) {
+        this(astre, "inconnu", interet);
+    }
+
+    private static String typeEchantillonPour(String terrain) {
+        if ("plaine".equalsIgnoreCase(terrain)) {
+            return "roche";
+        }
+        if ("cratère".equalsIgnoreCase(terrain)) {
+            return "masse";
+        }
+        if ("falaise".equalsIgnoreCase(terrain)) {
+            return "poussière";
+        }
+        if ("glace".equalsIgnoreCase(terrain)) {
+            return "glace";
+        }
+        return terrain;
     }
 
     public boolean EstDejaVisiterPar(String typeVehicule) {
@@ -43,21 +70,8 @@ public class Zone {
         explore.add(Objects.requireNonNull(engin, "Le véhicule ne peut pas être null."));
     }
 
-    public String echantillon(String terrain) {
-        if ("plaine".equalsIgnoreCase(terrain)) {
-            return "roche";
-        }
-        if ("cratère".equalsIgnoreCase(terrain)) {
-            return "masse";
-        }
-        if ("falaise".equalsIgnoreCase(terrain)) {
-            return "poussière";
-        }
-        if ("glace".equalsIgnoreCase(terrain)) {
-            return "glace";
-        }
-        LOGGER.warning("Terrain inconnu : " + terrain);
-        return "-1";
+    public Echantillon getEchantillonPotentiel() {
+        return echantillonPotentiel;
     }
 
     public boolean aEteCartographie() {
@@ -81,10 +95,12 @@ public class Zone {
     }
 
     public int getInteret() {
-        return interet;
+        return echantillonPotentiel.getInteret();
     }
 
     public List<Engins> getEnginsQuiOntExplore() {
         return Collections.unmodifiableList(explore);
     }
+
+    public CorpsCeleste getCorpsCeleste(){return this.corpsCeleste;}
 }

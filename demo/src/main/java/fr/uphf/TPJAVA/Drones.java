@@ -1,17 +1,20 @@
 package fr.uphf.TPJAVA;
 
+import java.util.Objects;
+import java.util.Optional;
+
 public final class Drones extends Engins {
     public Drones(int id, String nom, String etat) {
         super(id, nom, etat);
     }
 
     public void scannerZone(Zone zone) {
-        zone.cartographier();
+        zone.getCorpsCeleste().cartographierAleatoirementZones(1);
     }
 
     @Override
-    public String explorer(Zone zone) {
+    public Optional<Echantillon> explorerZone(Zone zone) {
         scannerZone(zone);
-        return null;
+        return Optional.empty();
     }
 }
