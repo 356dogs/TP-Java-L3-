@@ -7,11 +7,13 @@ public class DirecteurMission extends Personne {
     
     int level;
     int prix;
+    int budget = 0;
 
-    public DirecteurMission(int id, String nom, String prenom, String telephone, int level, int prix) {
+    public DirecteurMission(int id, String nom, String prenom, String telephone, int level, int prix, int budget) {
         super(id, nom, prenom, telephone);
         this.level = 10;
         this.prix = 20;
+        this.budget = budget;
     }
 
     public int getLevel() {
@@ -28,6 +30,14 @@ public class DirecteurMission extends Personne {
 
     public void setPrix(int prix) {
         this.prix = prix;
+    }
+
+    public int getBudget() {
+        return budget;
+    }
+
+    public void setBudget(int budget) {
+        this.budget = budget;
     }
 
     public void retraite(DirecteurMission directeur) {

@@ -13,7 +13,7 @@ public class Main {
                 astre,
                 LocalDate.now(),
                 1000,
-                new DirecteurMission(1, "Martin", "Alex", "0000000000", 10, 20));
+                new DirecteurMission(1, "Martin", "Alex", "0000000000", 10, 20, 0 ));
 
         mission.ajouterVehicule(new Rovers(1, "Rover-1", "operationel"));
         mission.ajouterVehicule(new Drones(2, "Drone-1", "operationel"));

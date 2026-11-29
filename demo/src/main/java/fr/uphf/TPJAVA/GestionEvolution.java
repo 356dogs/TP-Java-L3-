@@ -17,7 +17,7 @@ public class GestionEvolution extends Cadet {
 
     public void promotionDirecteur() {
         if (getLevel() == 15) {
-            DirecteurMission directeur = new DirecteurMission(getId(), getNom(), getPrenom(), getTelephone(), getLevel(), getPrix());
+            DirecteurMission directeur = new DirecteurMission(getId(), getNom(), getPrenom(), getTelephone(), getLevel(), getPrix(), 0);
         } else {
             System.out.println("L'opérateur n'a pas le niveau requis pour devenir directeur de mission.");
         }

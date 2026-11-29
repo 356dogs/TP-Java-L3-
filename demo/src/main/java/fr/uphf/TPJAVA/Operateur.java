@@ -1,9 +1,11 @@
 package fr.uphf.TPJAVA;
 
+
 import java.util.logging.Logger;
 
 public class Operateur extends Personne {
     private static final Logger LOGGER = Logger.getLogger(Operateur.class.getName());
+
 
     int level;
     int prix;
@@ -32,7 +34,7 @@ public class Operateur extends Personne {
 
     public void promotionDirecteur(Operateur operateur) {
         if (getLevel() == 15) {
-            DirecteurMission directeur = new DirecteurMission(getId(), getNom(), getPrenom(), getTelephone(), getLevel(), getPrix());
+            DirecteurMission directeur = new DirecteurMission(getId(), getNom(), getPrenom(), getTelephone(), getLevel(), getPrix(), 0);
             operateur = null;
         } else {
             LOGGER.info("L'opérateur n'a pas le niveau requis pour devenir directeur de mission.");
