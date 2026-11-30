@@ -86,7 +86,7 @@ public class Zone {
         cartographie = true;
     }
 
-    public boolean estLootee() {
+    public boolean aEteLootee() {
         return lootee;
     }
 

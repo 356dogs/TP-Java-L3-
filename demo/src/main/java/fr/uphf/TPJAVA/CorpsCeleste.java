@@ -15,7 +15,7 @@ public class CorpsCeleste {
     private final boolean atmosphere;
     private double pourcentageExplore;
     public final List<Zone> carte = new ArrayList<>();
-    public final List<Zone> selectionnees = new ArrayList<>();
+    public List<Zone> selectionnees = new ArrayList<>();
 
     public CorpsCeleste(String nom, boolean atmosphere) {
         this.nom = Objects.requireNonNull(nom, "Le nom ne peut pas être null.");
@@ -33,7 +33,7 @@ public class CorpsCeleste {
         return Collections.unmodifiableList(carte);
     }
 
-    public Zone afficherSelectionnerZones() {
+    public List<Zone> afficherSelectionnerZones() {
         Scanner sc = new Scanner(System.in);
         System.out.println("Carte de " + nom + ":");
         for (Zone zone : carte) {
@@ -46,7 +46,7 @@ public class CorpsCeleste {
                 }
             }
         }
-        return null;
+        return selectionnees;
     }
 
     

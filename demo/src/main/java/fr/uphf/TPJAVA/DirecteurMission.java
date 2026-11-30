@@ -6,13 +6,11 @@ public class DirecteurMission extends Personne {
     private static final Logger LOGGER = Logger.getLogger(DirecteurMission.class.getName());
     
     int level;
-    int prix;
     int budget = 0;
 
-    public DirecteurMission(int id, String nom, String prenom, String telephone, int level, int prix, int budget) {
+    public DirecteurMission(int id, String nom, String prenom, String telephone, int level, int budget) {
         super(id, nom, prenom, telephone);
         this.level = 10;
-        this.prix = 20;
         this.budget = budget;
     }
 
@@ -24,13 +22,7 @@ public class DirecteurMission extends Personne {
         this.level = level;
     }
 
-    public int getPrix() {
-        return prix;
-    }
 
-    public void setPrix(int prix) {
-        this.prix = prix;
-    }
 
     public int getBudget() {
         return budget;
