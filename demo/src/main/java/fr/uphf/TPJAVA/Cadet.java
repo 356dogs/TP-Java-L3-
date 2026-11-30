@@ -31,7 +31,7 @@ public class Cadet extends Personne {
     }
 
     public void promotionOperateur(Cadet cadet) {
-        if (getLevel() == 5) {
+        if (getLevel() == 3) {
             Operateur operateur = new Operateur(getId(), getNom(), getPrenom(), getTelephone(), getLevel(), getPrix());
             cadet = null;
         } else {
