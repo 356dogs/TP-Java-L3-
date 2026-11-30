@@ -15,7 +15,7 @@ public final class Rovers extends Engins {
 
     public Optional<Echantillon> prelevement(Zone zone) {
         Objects.requireNonNull(zone, "La zone ne peut pas être null.");
-        if (!estOperationel() || zone.estLootee()) {
+        if (!estOperationel() || zone.aEteLootee()) {
             return Optional.empty();
         }
 
