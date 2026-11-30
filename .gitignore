@@ -22,3 +22,4 @@ demo/target/classes/fr/uphf/TPJAVA/GestionMission/RapportMissionRepository.class
 demo/target/classes/fr/uphf/TPJAVA/GestionMission/RapportMission.class
 demo/target/classes/fr/uphf/TPJAVA/GestionMission/GestionThreadMission$StatutMission.class
 demo/target/classes/fr/uphf/TPJAVA/GestionMission/GestionThreadMission$EtatMission.class
+demo/target/classes/fr/uphf/TPJAVA/GestionMission/Mission$StatutMission.class

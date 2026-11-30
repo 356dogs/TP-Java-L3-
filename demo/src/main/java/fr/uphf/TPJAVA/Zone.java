@@ -11,8 +11,8 @@ public class Zone {
     private final CorpsCeleste corpsCeleste;
     private final String terrain;
     private final Echantillon echantillonPotentiel;
-    private boolean cartographie;
-    private boolean lootee;
+    private volatile boolean cartographie;
+    private volatile boolean lootee;
     private final List<Engins> explore = new ArrayList<>();
 
     public Zone(String terrain, int interet) {

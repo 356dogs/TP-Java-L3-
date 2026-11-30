@@ -3,10 +3,9 @@ package fr.uphf.TPJAVA.GestionMission;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
+import java.util.logging.Logger;
 
 import fr.uphf.TPJAVA.Cadet;
 import fr.uphf.TPJAVA.CorpsCeleste;
@@ -17,20 +16,35 @@ import fr.uphf.TPJAVA.Engins;
 import fr.uphf.TPJAVA.Operateur;
 import fr.uphf.TPJAVA.Zone;
 
+// gére les données de la mission et son état (personnel et état de la mission)
 public class Mission {
+    private static final Logger LOGGER = Logger.getLogger(Mission.class.getName());
+
+    public enum StatutMission {
+        EN_CONCEPTION,
+        PLANIFIEE,
+        EN_COURS,
+        REUSSIE,
+        ECHEC
+    }
+
+    // Personnel
     private final String nom;
     private final LocalDate date;
     private final int budget;
+
+    // Parmetres de mission.
     private DirecteurMission directeurMission;
-    private final List<Operateur> operateurs = new ArrayList<>();
-    private final List<Cadet> cadets = new ArrayList<>();
-    private final CorpsCeleste corpsCeleste;
-    private final List<Engins> vehicules = new ArrayList<>();
-    private final List<Zone> zonesObjectifs = new ArrayList<>();
-    private final List<Echantillon> echantillonsRecoltes = new ArrayList<>();
-    private volatile boolean terminee;
-    private volatile boolean reussie;
-    private int pointsRecoltes;
+    private ArrayList<Operateur> operateurs = new ArrayList<>();
+    private ArrayList<Cadet> cadets = new ArrayList<>();
+    private CorpsCeleste corpsCeleste;
+    private ArrayList<Engins> vehicules = new ArrayList<>();
+    private ArrayList<Zone> zonesObjectifs = new ArrayList<>();
+    private ArrayList<Echantillon> echantillonsRecoltes = new ArrayList<>();
+    private StatutMission statutMission = StatutMission.EN_CONCEPTION;
+
+    private int pointsRecolte = 0;
+    // compteur de points de science récolté lors de la mission.
 
     public Mission(String nom, CorpsCeleste corpsCeleste, LocalDate date, int budget) {
         this(nom, corpsCeleste, date, budget, null);
@@ -73,7 +87,18 @@ public class Mission {
     }
 
     public synchronized void ajouterZone(Zone zone) {
-        this.zonesObjectifs = zone.getCorpsCeleste().afficherSelectionnerZones()
+        this.zonesObjectifs.add(zone);
+    }
+
+    /**
+     * Renvoie le pourcentage de zones objectifs qui ont été explorées.
+     */
+    public int getProgressionPourcentage() {
+        if (this.zonesObjectifs.isEmpty()) {
+            return 0;
+        }
+        long explorees = zonesObjectifs.stream().filter(zone -> zone.aEteLoote()).count();
+        return (int) (explorees * 100 / zonesObjectifs.size());
     }
 
     public boolean verifierValiditeMission() {
@@ -133,16 +158,16 @@ public class Mission {
         return corpsCeleste;
     }
 
-    public synchronized List<Engins> getListeVehiculesMission() {
-        return Collections.unmodifiableList(new ArrayList<>(vehicules));
+    public synchronized ArrayList<Engins> getListeVehiculesMission() {
+        return new ArrayList<>(vehicules);
     }
 
-    public synchronized List<Zone> getListeZone() {
-        return Collections.unmodifiableList(new ArrayList<>(zonesObjectifs));
+    public synchronized ArrayList<Zone> getListeZone() {
+        return new ArrayList<>(zonesObjectifs);
     }
 
-    public synchronized List<Operateur> getListeOperateurs() {
-        return Collections.unmodifiableList(new ArrayList<>(operateurs));
+    public synchronized ArrayList<Operateur> getListeOperateurs() {
+        return this.operateurs;
     }
 
     public synchronized List<Cadet> getListeCadets() {
@@ -157,42 +182,59 @@ public class Mission {
         Echantillon value = Objects.requireNonNull(echantillon,
                 "L'échantillon ne peut pas être null.");
         echantillonsRecoltes.add(value);
-        pointsRecoltes += value.getInteret();
+        this.pointsRecolte += value.getInteret();
     }
 
-    public synchronized int getNombreZonesExplorees() {
-        return (int) zonesObjectifs.stream().filter(this::zoneExploree).count();
-    }
-
-    public synchronized int getPointsRecoltes() {
-        return pointsRecoltes;
-    }
-
-    public synchronized int getInteretScientifiqueTotal() {
-        return zonesObjectifs.stream().filter(this::zoneExploree).mapToInt(Zone::getInteret).sum();
-    }
-
-    private boolean zoneExploree(Zone zone) {
-        return zone.aEteCartographie() || zone.estLootee();
+    public synchronized int getPointsRecolte() {
+        return pointsRecolte;
     }
 
     public synchronized boolean aUnVehiculeOperationel() {
         return vehicules.stream().anyMatch(Engins::estOperationel);
     }
 
-    public void setTerminee(boolean terminee) {
-        this.terminee = terminee;
+    // chemin d'état : EN_CONCEPTION -> PLANIFIEE -> EN_COURS -> ECHEC/REUSSIE
+    public synchronized StatutMission getEtatMission() {
+        return statutMission;
     }
 
-    public boolean isTerminee() {
-        return terminee;
+    public synchronized boolean setStatutPLANIFIEE() {
+        if (statutMission != StatutMission.EN_CONCEPTION || !verifierValiditeMission()) {
+            return false;
+        }
+        statutMission = StatutMission.PLANIFIEE;
+        return true;
     }
 
-    public boolean isReussie() {
-        return reussie;
+    public synchronized boolean setStatutEN_COURS() {
+        if (statutMission != StatutMission.PLANIFIEE) {
+            return false;
+        }
+        statutMission = StatutMission.EN_COURS;
+        return true;
     }
 
-    public void setReussie(boolean reussie) {
-        this.reussie = reussie;
+    public synchronized boolean setStatutREUSSIE() {
+        if (statutMission != StatutMission.EN_COURS) {
+            return false;
+        }
+        statutMission = StatutMission.REUSSIE;
+        return true;
+    }
+
+    public synchronized boolean setStatutECHEC() {
+        if (statutMission != StatutMission.EN_COURS) {
+            return false;
+        }
+        statutMission = StatutMission.ECHEC;
+        return true;
+    }
+
+    public synchronized boolean isTerminee() {
+        return statutMission == StatutMission.REUSSIE || statutMission == StatutMission.ECHEC;
+    }
+
+    public synchronized boolean isReussie() {
+        return statutMission == StatutMission.REUSSIE;
     }
 }
