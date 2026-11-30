@@ -1,279 +1,124 @@
 package fr.uphf.TPJAVA.GestionMission;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.FutureTask;
+import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-import fr.uphf.TPJAVA.Parametre;
-import fr.uphf.TPJAVA.GestionMission.GestionThreadMission.StatutMission;
+import fr.uphf.TPJAVA.Zone;
 
-//Façade de planification, simulation asynchrone et accès aux rapports.
+
+// Exécute une mission de manière asynchrone et expose son état ainsi que sa progression.
 public final class GestionThreadMission implements AutoCloseable {
-    private Object verrou = new Object();
-
-    private int compteurMission = 0; 
-
-    private synchronized void incrementerCompteurMission(){this.compteurMission++;}
-    private synchronized int getCompteurMission(){return this.compteurMission;}
-
-    
-
-
-    public void planifierMission(Mission mission) {
-        if(mission.verifierValiditeMission())
-        synchronized (verrou) {
-            verifierOuvert();
-            if (missions.containsKey(mission)) {
-                throw new IllegalArgumentException("Cette mission est déjà connue du gestionnaire.");
-            }
-            if (mission.isTerminee()) {
-                throw new IllegalArgumentException("Une mission terminée ne peut pas être planifiée.");
-            }
-            missions.put(mission, new SuiviMission());
-        }
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    private final Map<Mission, SuiviMission> missions = new LinkedHashMap<>();
-    private final ExecutorService executor = Executors.newFixedThreadPool(
-            Parametre.getLimiteMissionsEnCours());
-    
-    private volatile boolean ferme;
-
-    public GestionThreadMission() {
-        this(new RapportMissionRepository());
-    }
-
-    GestionThreadMission(RapportMissionRepository rapports) {
-        this.rapports = Objects.requireNonNull(rapports, "Le dépôt ne peut pas être null.");
-    }
-
-    
+    private final Mission mission;
+    private final ExecutorService executor;
+    private final boolean possedeExecutor;
+    private volatile Future<Boolean> simulation;
 
     /**
-     * Lance la mission planifiée la plus proche si une place d'exécution est disponible.
+     * Crée un gestionnaire autonome avec son propre thread d'exécution.
+     * Utilisez le constructeur avec exécuteur partagé pour gérer plusieurs missions.
      */
-    public Optional<Mission> lancerMissionSuivante() {
-        synchronized (verrou) {
-            verifierOuvert();
-            if (nombreMissionsEnCours() >= Parametre.getLimiteMissionsEnCours()) {
-                return Optional.empty();
-            }
-            Optional<Mission> prochaine = missions.entrySet().stream()
-                    .filter(entree -> entree.getValue().statut == StatutMission.PLANIFIEE)
-                    .map(Map.Entry::getKey)
-                    .filter(this::ressourcesDisponibles)
-                    .min(Comparator.comparing(Mission::getDate));
-            if (!prochaine.isPresent()) {
-                return Optional.empty();
-            }
-            Mission mission = prochaine.get();
-            SuiviMission suivi = missions.get(mission);
-            suivi.statut = StatutMission.EN_COURS;
-            FutureTask<RapportMission> tache = new FutureTask<>(() -> executerMission(mission, suivi));
-            suivi.tache = tache;
-            try {
-                executor.execute(tache);
-            } catch (RuntimeException exception) {
-                suivi.statut = StatutMission.PLANIFIEE;
-                suivi.tache = null;
-                throw exception;
-            }
-            return Optional.of(mission);
+    public GestionThreadMission(Mission mission) {
+        this(mission, Executors.newSingleThreadExecutor(), true);
+    }
+
+    /**
+     * Utilise un exécuteur partagé afin que l'appelant puisse limiter le nombre
+     * global de missions exécutées simultanément.
+     */
+    public GestionThreadMission(Mission mission, ExecutorService executor) {
+        this(mission, executor, false);
+    }
+
+    private GestionThreadMission(Mission mission, ExecutorService executor, boolean possedeExecutor) {
+        this.mission = Objects.requireNonNull(mission, "La mission ne peut pas être null.");
+        this.executor = Objects.requireNonNull(executor, "L'exécuteur ne peut pas être null.");
+        this.possedeExecutor = possedeExecutor;
+    }
+
+    /**
+     * Lance cette mission au plus une fois. Renvoie false si elle est invalide
+     * ou a déjà été lancée.
+     */
+    public synchronized boolean lancerMission() {
+        if (simulation != null) {
+            return false;
         }
-    }
 
-    public int lancerMissionsDisponibles() {
-        int lancees = 0;
-        while (lancerMissionSuivante().isPresent()) {
-            lancees++;
-        }
-        return lancees;
-    }
-
-    public List<Mission> getMissionsEnCours() {
-        synchronized (verrou) {
-            List<Mission> enCours = new ArrayList<>();
-            for (Map.Entry<Mission, SuiviMission> entree : missions.entrySet()) {
-                if (entree.getValue().statut == StatutMission.EN_COURS) {
-                    enCours.add(entree.getKey());
-                }
+        Mission.StatutMission statut = mission.getEtatMission();
+        if (statut == Mission.StatutMission.EN_CONCEPTION) {
+            if (!mission.setStatutPLANIFIEE()) {
+                return false;
             }
-            enCours.sort(Comparator.comparing(Mission::getDate));
-            return enCours;
+        } else if (statut != Mission.StatutMission.PLANIFIEE) {
+            return false;
         }
-    }
 
-    public List<EtatMission> getEtatMissions() {
-        synchronized (verrou) {
-            List<EtatMission> etats = new ArrayList<>();
-            for (Map.Entry<Mission, SuiviMission> entree : missions.entrySet()) {
-                etats.add(new EtatMission(entree.getKey(), entree.getValue().statut,
-                        entree.getValue().erreur));
-            }
-            etats.sort(Comparator.comparing(
-                    (EtatMission etat) -> etat.mission().getDate()));
-            return etats;
+        if (!mission.setStatutEN_COURS()) {
+            return false;
         }
-    }
 
-    public StatutMission getStatut(Mission mission) {
-        synchronized (verrou) {
-            return suiviPour(mission).statut;
-        }
-    }
-
-    public List<RapportMission> getRapports() {
-        verifierOuvert();
-        return rapports.trouverTous();
-    }
-
-    public List<RapportMission> getRapports(String corpsCeleste) {
-        verifierOuvert();
-        return rapports.trouverParCorpsCeleste(corpsCeleste);
-    }
-
-    public RapportMission attendreRapport(Mission mission, long delai, TimeUnit unite)
-            throws InterruptedException, ExecutionException, TimeoutException {
-        Objects.requireNonNull(unite, "L'unité de temps ne peut pas être null.");
-        FutureTask<RapportMission> tache;
-        synchronized (verrou) {
-            tache = suiviPour(mission).tache;
-            if (tache == null) {
-                throw new IllegalStateException("La mission n'a pas encore été lancée.");
-            }
-        }
-        return tache.get(delai, unite);
-    }
-
-    private RapportMission executerMission(Mission mission, SuiviMission suivi) {
         try {
-            new SimulationMission(mission).lancerSimulation();
-            RapportMission rapport = rapports.enregistrer(new RapportMission(mission));
-            synchronized (verrou) {
-                suivi.statut = StatutMission.TERMINEE;
-            }
-            return rapport;
-        } catch (RuntimeException exception) {
-            synchronized (verrou) {
-                suivi.statut = StatutMission.ECHEC;
-                suivi.erreur = exception.getMessage();
+            simulation = executor.submit(this::executerSimulation);
+            return true;
+        } catch (RejectedExecutionException exception) {
+            mission.setStatutECHEC();
+            throw exception;
+        }
+    }
+
+    private boolean executerSimulation() {
+        try {
+            return new SimulationMission(mission).lancerSimulation();
+        } catch (RuntimeException exception) { // cas d'éxeption si il y a une erreur
+            if (mission.getEtatMission() == Mission.StatutMission.EN_COURS) {
+                mission.setStatutECHEC();
             }
             throw exception;
         }
     }
 
-    private int nombreMissionsEnCours() {
-        int nombre = 0;
-        for (SuiviMission suivi : missions.values()) {
-            if (suivi.statut == StatutMission.EN_COURS) {
-                nombre++;
-            }
-        }
-        return nombre;
+    public Mission.StatutMission getEtatMission() {
+        return mission.getEtatMission();
     }
 
-    private boolean ressourcesDisponibles(Mission mission) {
-        for (Map.Entry<Mission, SuiviMission> entree : missions.entrySet()) {
-            if (entree.getValue().statut != StatutMission.EN_COURS) {
-                continue;
-            }
-            Mission active = entree.getKey();
-            if (intersecte(mission.getListeOperateurs(), active.getListeOperateurs())
-                    || intersecte(mission.getListeCadets(), active.getListeCadets())
-                    || intersecte(mission.getListeVehiculesMission(),
-                            active.getListeVehiculesMission())) {
-                return false;
-            }
-        }
-        return true;
+    public boolean estEnCours() {
+        Future<Boolean> execution = simulation;
+        return execution != null && !execution.isDone();
     }
 
-    private boolean intersecte(List<?> premiere, List<?> seconde) {
-        return premiere.stream().anyMatch(seconde::contains);
-    }
-
-    private SuiviMission suiviPour(Mission mission) {
-        SuiviMission suivi = missions.get(Objects.requireNonNull(mission, "La mission ne peut pas être null."));
-        if (suivi == null) {
-            throw new IllegalArgumentException("Cette mission n'est pas gérée par la façade.");
+    public boolean attendreFin(long delai, TimeUnit unite)
+            throws InterruptedException, ExecutionException, TimeoutException {
+        Objects.requireNonNull(unite, "L'unité de temps ne peut pas être null.");
+        Future<Boolean> execution = simulation;
+        if (execution == null) {
+            throw new IllegalStateException("La mission n'a pas encore été lancée.");
         }
-        return suivi;
+        return execution.get(delai, unite);
     }
 
     @Override
     public void close() {
-        synchronized (verrou) {
-            if (ferme) {
-                return;
-            }
-            ferme = true;
+        if (!possedeExecutor) {
+            return;
         }
         executor.shutdown();
-        boolean interrompu = false;
         try {
             if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {
                 executor.shutdownNow();
                 if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
-                    throw new IllegalStateException("Le pool de simulation ne s'est pas arrêté.");
+                    throw new IllegalStateException("Le thread de simulation ne s'est pas arrêté.");
                 }
             }
         } catch (InterruptedException exception) {
             executor.shutdownNow();
-            interrompu = true;
-            try {
-                if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
-                    throw new IllegalStateException("Le pool de simulation ne s'est pas arrêté.");
-                }
-            } catch (InterruptedException secondInterruption) {
-                interrompu = true;
-            }
-        } finally {
-            rapports.close();
-            if (interrompu) {
-                Thread.currentThread().interrupt();
-            }
+            Thread.currentThread().interrupt();
         }
     }
-
-    public enum StatutMission {
-        PLANIFIEE,
-        EN_COURS,
-        TERMINEE,
-        ECHEC
-    }
-
-    public record EtatMission(Mission mission, StatutMission statut, String erreur) {
-    }
-
-    /*
-    private static final class SuiviMission {
-        private StatutMission statut = StatutMission.PLANIFIEE;
-        private String erreur;
-        private FutureTask<RapportMission> tache;
-    }
-        */
 }

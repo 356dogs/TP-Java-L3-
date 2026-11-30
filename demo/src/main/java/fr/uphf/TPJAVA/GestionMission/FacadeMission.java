@@ -21,7 +21,14 @@ public class FacadeMission {
     private final RapportMissionRepository rapports;
 
     private static void hub(){}
+    // menu de console pour choisir different
+    
+    switch{
 
+
+    }
+
+    // zone.getCorpsCeleste().afficherSelectionnerZones();
 
 
 }
