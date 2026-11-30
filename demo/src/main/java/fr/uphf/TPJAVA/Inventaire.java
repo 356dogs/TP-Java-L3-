@@ -1,6 +1,7 @@
 package fr.uphf.TPJAVA;
 
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.logging.Logger;
 
@@ -10,13 +11,15 @@ public class Inventaire {
 
     private static final Logger LOGGER = Logger.getLogger(Inventaire.class.getName());
 
-    public ArrayList<Cadet> cadets = new ArrayList<>();
-    public ArrayList<Operateur> operateurs = new ArrayList<>();
-    public ArrayList<DirecteurMission> directeurs = new ArrayList<>();
+    public static ArrayList<Cadet> cadets = new ArrayList<>();
+    public static ArrayList<Operateur> operateurs = new ArrayList<>();
+    public static ArrayList<DirecteurMission> directeurs = new ArrayList<>();
 
-    public ArrayList<Engins> engins = new ArrayList<>();
-    public ArrayList<Rovers> rovers = new ArrayList<>();
-    public ArrayList<Drones> drones = new ArrayList<>();
+    public static ArrayList<Engins> engins = new ArrayList<>();
+    public static ArrayList<Rovers> rovers = new ArrayList<>();
+    public static ArrayList<Drones> drones = new ArrayList<>();
+
+    public static LocalDate date;
 
 
 

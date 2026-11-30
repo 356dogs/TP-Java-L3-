@@ -10,7 +10,7 @@ public class CorpsCeleste {
     private final String nom;
     private final boolean atmosphere;
     private double pourcentageExplore;
-    private final List<Zone> carte = new ArrayList<>();
+    public final List<Zone> carte = new ArrayList<>();
 
     public CorpsCeleste(String nom, boolean atmosphere) {
         this.nom = Objects.requireNonNull(nom, "Le nom ne peut pas être null.");
@@ -85,6 +85,7 @@ public class CorpsCeleste {
             }
         }
         pourcentageExplore = zonesCartographiees * 100.0 / carte.size();
+        this.pourcentageExplore = pourcentageExplore;
         return pourcentageExplore;
     }
 
