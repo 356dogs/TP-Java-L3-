@@ -22,6 +22,7 @@ public class Inventaire {
     public static ArrayList<Rovers> rovers = new ArrayList<>();
     public static ArrayList<Drones> drones = new ArrayList<>();
 
+    
     public static LocalDate date;
 
 

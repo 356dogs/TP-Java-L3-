@@ -5,12 +5,17 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
+import java.util.Scanner;
+import java.util.logging.Logger;
 
 public class CorpsCeleste {
+    private static final Logger LOGGER = Logger.getLogger(CorpsCeleste.class.getName());
+
     private final String nom;
     private final boolean atmosphere;
     private double pourcentageExplore;
     public final List<Zone> carte = new ArrayList<>();
+    public final List<Zone> selectionnees = new ArrayList<>();
 
     public CorpsCeleste(String nom, boolean atmosphere) {
         this.nom = Objects.requireNonNull(nom, "Le nom ne peut pas être null.");
@@ -27,6 +32,24 @@ public class CorpsCeleste {
     public List<Zone> getCarte() {
         return Collections.unmodifiableList(carte);
     }
+
+    public Zone afficherSelectionnerZones() {
+        Scanner sc = new Scanner(System.in);
+        System.out.println("Carte de " + nom + ":");
+        for (Zone zone : carte) {
+            if(zone.aEteCartographie()) {
+                LOGGER.info("Zone ID: " + zone.getId() + ", Terrain: " + zone.getTerrain() + ", Intérêt: " + zone.getInteret());
+                LOGGER.info("Veux tu sélectionner cette zone ? (oui/non)");
+                boolean selection = sc.nextBoolean();
+                if (selection == true) {
+                    selectionnees.add(zone);
+                }
+            }
+        }
+        return null;
+    }
+
+    
 
     public List<Zone> zonesDisponible() {
         List<Zone> disponibles = new ArrayList<>();

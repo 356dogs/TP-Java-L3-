@@ -34,6 +34,10 @@ public class Zone {
     public Zone(CorpsCeleste astre, int interet) {
         this(astre, "inconnu", interet);
     }
+    
+    public int getId() {
+        return id;
+    }
 
     private static String typeEchantillonPour(String terrain) {
         if ("plaine".equalsIgnoreCase(terrain)) {

@@ -32,5 +32,5 @@ public class Main {
         LOGGER.info("Échantillons : " + mission.getEchantillonsRecoltes());
         LOGGER.info("Durabilité rover : " + mission.getListeVehiculesMission().get(0).getDurabiliteRestante());
         LOGGER.info("Planète cartographiée : " + astre.getPourcentageExplore() + "%");
-    }
+    }    
 }
