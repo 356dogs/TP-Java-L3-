@@ -1,14 +1,16 @@
 package fr.uphf.TPJAVA;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Scanner;
 import java.util.logging.Logger;
 
+import fr.uphf.TPJAVA.GestionMission.FacadeMission;
 import fr.uphf.TPJAVA.GestionMission.Mission;
-import fr.uphf.TPJAVA.GestionMission.SimulationMission;
 
 public class Main {
     public static void main(String[] args) {
+        System.setProperty("java.util.logging.SimpleFormatter.format", "%5$s%n");
         Logger LOGGER = Logger.getLogger(Main.class.getName());
 
             
@@ -31,15 +33,44 @@ public class Main {
 
         */
 
-    
+        // valeurs de test
         Inventaire inventaire = new Inventaire();
 
         Scanner sc = new Scanner(System.in);
+        LOGGER.info("Chargement des données de démonstration...");
+        Cadet cadetTest = new Cadet(0, "Test", "Camille", "000-000-0000", 0);
+        Operateur operateurTest = new Operateur(1, "Test", "Alex", "000-000-0001", 5);
+        DirecteurMission directeurTest =
+                new DirecteurMission(2, "Test", "Morgan", "000-000-0002", 10, 100);
+        inventaire.ajouterCadet(cadetTest);
+        inventaire.ajouterOperateur(operateurTest);
+        inventaire.ajouterDirecteur(directeurTest);
+
+        Rovers roverTest = new Rovers(0, "Rover-Test", "operationel");
+        Drones droneTest = new Drones(1, "Drone-Test", "operationel");
+        inventaire.ajouterRovers(roverTest);
+        inventaire.ajouterEngins(roverTest);
+        inventaire.ajouterDrones(droneTest);
+        inventaire.ajouterEngins(droneTest);
+
+        CorpsCeleste astre = new CorpsCeleste("Astre-Test", true);
+        Zone zoneTest = new Zone("plaine", 10);
+        astre.ajouterZone(zoneTest);
+        astre.ajouterZone(new Zone("cratere", 7));
+
+        FacadeMission facadeMission = new FacadeMission(sc, new ArrayList<>());
+        facadeMission.ajouterCorpsCeleste(astre);
+        Mission mission = new Mission("Mission-Test", astre, LocalDate.now(), 50, directeurTest);
+        mission.ajouterCadet(cadetTest);
+        mission.ajouterOperateur(operateurTest);
+        mission.ajouterVehicule(roverTest);
+        mission.ajouterZone(zoneTest);
+        facadeMission.ajouterMission(mission);
+
         int choix;
-        int p = 0;
-        int e = 0;
-        CorpsCeleste astre = null;
-        Mission mission = null;
+        int p = Inventaire.cadets.size() + Inventaire.operateurs.size()
+                + Inventaire.directeurs.size();
+        int e = Inventaire.engins.size();
 
         do {
             LOGGER.info("==========================================");
@@ -53,10 +84,7 @@ public class Main {
             LOGGER.info("   4. Ajouter une mission");
 
             LOGGER.info("\n2. GESTION DES MISSIONS");
-            LOGGER.info("   5. Planifier une mission");
-            LOGGER.info("   6. Lancer la prochaine mission");
-            LOGGER.info("   7. Simuler une mission");
-            LOGGER.info("   8. Cloturer automatiquement une mission");
+            LOGGER.info("   5. Ouvrir le hub de gestion des missions.");
 
             LOGGER.info("\n3. AFFICHAGE DES LISTES");
             LOGGER.info("   9. Missions planifiees");
@@ -152,6 +180,7 @@ public class Main {
                             
                             Rovers roger = new Rovers(e, nomRover, "operationel");
                             inventaire.ajouterRovers(roger);
+                            inventaire.ajouterEngins(roger);
                             break;
                         case 2:
                             LOGGER.info("Ajouter un drone");
@@ -161,6 +190,7 @@ public class Main {
 
                             Drones drone = new Drones(e, nomDrone, "operationel");
                             inventaire.ajouterDrones(drone);
+                            inventaire.ajouterEngins(drone);
                             break;
                         default:
                             LOGGER.warning("Choix invalide !");
@@ -178,7 +208,6 @@ public class Main {
                     boolean atmosphere = sc.nextBoolean();
                     
                     astre = new CorpsCeleste(nomAstre, atmosphere);
-                    
 
                     LOGGER.info("Il y a t-il une zone à ajouter ? (true/false)");
                     boolean ajouterZone = sc.nextBoolean();
@@ -196,6 +225,7 @@ public class Main {
                         LOGGER.info("Il y a t-il une autre zone à ajouter ? (true/false)");
                         ajouterZone = sc.nextBoolean();
                     }
+                    facadeMission.ajouterCorpsCeleste(astre);
                     break;
 
                 case 4:
@@ -215,7 +245,7 @@ public class Main {
                     LOGGER.info("Donner le budget de la mission : ");
                     int budget = sc.nextInt();
 
-                    DirecteurMission directeur = inventaire.directeurs.get(idDirecteur);
+                    DirecteurMission directeur = Inventaire.directeurs.get(idDirecteur);
                     mission = new Mission(
                         nomMission,
                         astre,
@@ -236,21 +266,21 @@ public class Main {
                                 LOGGER.info("Ajouter un cadet");
                                 LOGGER.info("Donner l'id du cadet : ");
                                 int idCadet = sc.nextInt();
-                                Cadet cadet = inventaire.cadets.get(idCadet);
+                                Cadet cadet = Inventaire.cadets.get(idCadet);
                                 mission.ajouterCadet(cadet);
                                 break;
                             case 2:
                                 LOGGER.info("Ajouter un operateur");
                                 LOGGER.info("Donner l'id de l'operateur : ");
                                 int idOperateur = sc.nextInt();
-                                Operateur operateur = inventaire.operateurs.get(idOperateur);
+                                Operateur operateur = Inventaire.operateurs.get(idOperateur);
                                 mission.ajouterOperateur(operateur);
                                 break;
                             case 3:
                                 LOGGER.info("Ajouter un engin");
                                 LOGGER.info("Donner l'id de l'engin : ");
                                 int idEngin = sc.nextInt();
-                                Engins engin = inventaire.engins.get(idEngin);
+                                Engins engin = Inventaire.engins.get(idEngin);
                                 mission.ajouterVehicule(engin);
                                 break;
                             case 4:
@@ -267,27 +297,15 @@ public class Main {
                         LOGGER.info("Veux-tu ajouter d'autres éléments à la mission ? (true/false)");
                         ajouterElements = sc.nextBoolean();
                     }
+                    facadeMission.ajouterMission(mission);
                     break;
 
                 
 
                 case 5:
-                    LOGGER.info("Simuler une mission");
-
-                    if(mission == null) {
-                        LOGGER.warning("Aucune mission n'est planifiée pour le moment.");
-                    }
-                    else{
-                        if(!mission.verifierValiditeMission()) {
-                            LOGGER.warning("La mission n'est pas valide. Veuillez vérifier les conditions.");
-                            break;
-                        }
-                        else{
-                            boolean reussie = new SimulationMission(mission).lancerSimulation();
-                            LOGGER.info("Mission " + (reussie ? "réussie" : "échouée"));
-                        }
-                        
-                    }
+                    LOGGER.info("Ouverture du hub de gestion des missions");
+                    sc.nextLine();
+                    facadeMission.hub();
                     break;
 
                 case 6:
@@ -332,6 +350,7 @@ public class Main {
 
                 case 0:
                     LOGGER.info("Au revoir !");
+                    facadeMission.close();
                     break;
 
                 default:

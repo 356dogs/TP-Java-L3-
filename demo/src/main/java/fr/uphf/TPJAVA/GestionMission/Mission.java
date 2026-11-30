@@ -97,8 +97,16 @@ public class Mission {
         if (this.zonesObjectifs.isEmpty()) {
             return 0;
         }
-        long explorees = zonesObjectifs.stream().filter(zone -> zone.aEteLoote()).count();
+        long explorees = zonesObjectifs.stream().filter(zone -> zone.aEteLootee()).count();
         return (int) (explorees * 100 / zonesObjectifs.size());
+    }
+
+    public synchronized int getNombreZonesExplorees() {
+        return (int) zonesObjectifs.stream().filter(zone -> zone.aEteLootee()).count();
+    }
+
+    public synchronized int getInteretScientifiqueTotal() {
+        return zonesObjectifs.stream().filter(zone -> zone.aEteLootee()).mapToInt(Zone::getInteret).sum();
     }
 
     public boolean verifierValiditeMission() {
