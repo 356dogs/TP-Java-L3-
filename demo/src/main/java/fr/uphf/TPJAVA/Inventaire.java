@@ -6,9 +6,12 @@ import java.util.logging.Logger;
 
 
 
+
 public class Inventaire {
 
     private static final Logger LOGGER = Logger.getLogger(Inventaire.class.getName());
+
+    public int pointsDeScience;
 
     public ArrayList<Cadet> cadets = new ArrayList<>();
     public ArrayList<Operateur> operateurs = new ArrayList<>();
