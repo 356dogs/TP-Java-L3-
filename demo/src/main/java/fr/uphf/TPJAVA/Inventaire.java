@@ -7,6 +7,7 @@ import java.util.logging.Logger;
 
 
 
+
 public class Inventaire {
 
     private static final Logger LOGGER = Logger.getLogger(Inventaire.class.getName());
@@ -14,6 +15,8 @@ public class Inventaire {
     public static ArrayList<Cadet> cadets = new ArrayList<>();
     public static ArrayList<Operateur> operateurs = new ArrayList<>();
     public static ArrayList<DirecteurMission> directeurs = new ArrayList<>();
+    public int pointsDeScience;
+
 
     public static ArrayList<Engins> engins = new ArrayList<>();
     public static ArrayList<Rovers> rovers = new ArrayList<>();
