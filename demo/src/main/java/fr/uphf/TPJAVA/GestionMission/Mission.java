@@ -73,7 +73,7 @@ public class Mission {
     }
 
     public synchronized void ajouterZone(Zone zone) {
-        this.zonesObjectifs = zone.getCorpsCeleste().afficherSelectionnerZones()
+        this.zonesObjectifs = zone.getCorpsCeleste().afficherSelectionnerZones();
     }
 
     public boolean verifierValiditeMission() {
