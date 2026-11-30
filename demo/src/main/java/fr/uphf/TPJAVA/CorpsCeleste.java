@@ -42,6 +42,7 @@ public class CorpsCeleste {
         if (nombreDeZones < 0) {
             throw new IllegalArgumentException("Le nombre de zones ne peut pas être négatif.");
         }
+        if(this.pourcentageExplore == 100){return;}
 
         List<Zone> nonCartographiees = new ArrayList<>();
         for (Zone zone : carte) {

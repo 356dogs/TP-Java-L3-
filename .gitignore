@@ -15,3 +15,10 @@ demo/target/classes/fr/uphf/TPJAVA/Personne.class
 demo/target/classes/fr/uphf/TPJAVA/GestionMission/GestionMission.class
 demo/target/classes/fr/uphf/TPJAVA/GestionEvolution.class
 demo/target/classes/fr/uphf/TPJAVA/Echantillon.class
+demo/target/classes/fr/uphf/TPJAVA/Inventaire.class
+demo/target/classes/fr/uphf/TPJAVA/GestionMission/FacadeMission.class
+demo/target/classes/fr/uphf/TPJAVA/GestionMission/GestionThreadMission.class
+demo/target/classes/fr/uphf/TPJAVA/GestionMission/RapportMissionRepository.class
+demo/target/classes/fr/uphf/TPJAVA/GestionMission/RapportMission.class
+demo/target/classes/fr/uphf/TPJAVA/GestionMission/GestionThreadMission$StatutMission.class
+demo/target/classes/fr/uphf/TPJAVA/GestionMission/GestionThreadMission$EtatMission.class

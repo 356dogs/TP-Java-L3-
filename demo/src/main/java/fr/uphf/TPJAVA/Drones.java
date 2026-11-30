@@ -9,6 +9,7 @@ public final class Drones extends Engins {
     }
 
     public void scannerZone(Zone zone) {
+        Objects.requireNonNull(zone, "La zone ne peut pas être null.");
         zone.getCorpsCeleste().cartographierAleatoirementZones(1);
     }
 
