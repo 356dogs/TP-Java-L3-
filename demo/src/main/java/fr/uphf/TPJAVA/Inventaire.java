@@ -52,6 +52,17 @@ public class Inventaire {
     }
 
     
+    public void afficherInventaire() {
+        LOGGER.info("Inventaire :");
+        LOGGER.info("Cadets : " + cadets); 
+        LOGGER.info("Opérateurs : " + operateurs);
+        LOGGER.info("Directeurs : " + directeurs);
+        LOGGER.info("Engins : " + engins);
+        LOGGER.info("Rovers : " + rovers);
+        LOGGER.info("Drones : " + drones);
+    }
+
+
 
     public Engins operateurSpecialise (Operateur operateur) {
         

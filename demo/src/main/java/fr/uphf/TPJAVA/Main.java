@@ -9,6 +9,7 @@ import fr.uphf.TPJAVA.GestionMission.SimulationMission;
 
 public class Main {
     public static void main(String[] args) {
+        System.setProperty("java.util.logging.SimpleFormatter.format", "%5$s%n");
         Logger LOGGER = Logger.getLogger(Main.class.getName());
 
             
@@ -36,7 +37,9 @@ public class Main {
 
         Scanner sc = new Scanner(System.in);
         int choix;
-        int p = 0;
+        int c = 0;
+        int o = 0;
+        int d = 0;
         int e = 0;
         CorpsCeleste astre = null;
         Mission mission = null;
@@ -81,90 +84,15 @@ public class Main {
 
                 case 1:
                     LOGGER.info("Ajouter une personne");
-                    LOGGER.info("Veux-tu ajouter un Cadet, un Operateur ou un directeur ? (1 pour Cadet, 2 pour Operateur, 3 pour Directeur)");
-                    choix = sc.nextInt();
-
-                    switch (choix) {
-                        case 1:
-                            LOGGER.info("Ajouter un Cadet");
-
-                            LOGGER.info("Veuillez saisir le nom : ");
-                            String nomCadet = sc.next();
-
-                            LOGGER.info("Veuillez saisir le prénom : ");
-                            String prenomCadet = sc.next();
-
-                            LOGGER.info("Veuillez saisir le téléphone : ");
-                            String telephoneCadet = sc.next();
-                            
-                            Cadet cadet = new Cadet(p, nomCadet, prenomCadet, telephoneCadet, 0);
-                            inventaire.ajouterCadet(cadet);
-
-                            break;
-                        case 2:
-                            LOGGER.info("Ajouter un Operateur");
-
-                            LOGGER.info("Veuillez saisir le nom : ");
-                            String nomOperateur = sc.next();
-
-                            LOGGER.info("Veuillez saisir le prénom : ");
-                            String prenomOperateur = sc.next();
-
-                            LOGGER.info("Veuillez saisir le téléphone : ");
-                            String telephoneOperateur = sc.next();
-                            
-                            Operateur operateur = new Operateur(p, nomOperateur, prenomOperateur, telephoneOperateur, 3);
-                            inventaire.ajouterOperateur(operateur);
-                            break;
-                        case 3:
-                            LOGGER.info("Ajouter un Directeur");
-
-                            LOGGER.info("Veuillez saisir le nom : ");
-                            String nomDirecteur = sc.next();
-
-                            LOGGER.info("Veuillez saisir le prénom : ");
-                            String prenomDirecteur = sc.next();
-
-                            LOGGER.info("Veuillez saisir le téléphone : ");
-                            String telephoneDirecteur = sc.next();
-                            
-                            DirecteurMission directeur = new DirecteurMission(p, nomDirecteur, prenomDirecteur, telephoneDirecteur, 10, 20 );
-                            inventaire.ajouterDirecteur(directeur);
-                            break;
-                        default:
-                            LOGGER.warning("Choix invalide !");
-                    }
-                    p++;
+                    Personne.ajoutPersonne(inventaire, c, o, d, sc);
+                    inventaire.afficherInventaire();
                     break;
 
                 case 2:
                     LOGGER.info("Ajouter un engin");
                     
-                    LOGGER.info("Veux-tu ajouter un roger ou un drone ? (1 pour roger, 2 pour drone)");
-                    choix = sc.nextInt();
-
-                    switch (choix) {
-                        case 1:
-                            LOGGER.info("Ajouter un roger");
-
-                            LOGGER.info("Veuillez saisir le nom du roger : ");
-                            String nomRover = sc.next();
-                            
-                            Rovers roger = new Rovers(e, nomRover, "operationel");
-                            inventaire.ajouterRovers(roger);
-                            break;
-                        case 2:
-                            LOGGER.info("Ajouter un drone");
-
-                            LOGGER.info("Veuillez saisir le nom du drone : ");
-                            String nomDrone = sc.next();
-
-                            Drones drone = new Drones(e, nomDrone, "operationel");
-                            inventaire.ajouterDrones(drone);
-                            break;
-                        default:
-                            LOGGER.warning("Choix invalide !");
-                    }
+                    Engins.ajoutEngin(inventaire, e, sc);
+                    inventaire.afficherInventaire();
                     e++;
                     break;
 
@@ -196,6 +124,7 @@ public class Main {
                         LOGGER.info("Il y a t-il une autre zone à ajouter ? (true/false)");
                         ajouterZone = sc.nextBoolean();
                     }
+                    
                     break;
 
                 case 4:
@@ -342,5 +271,5 @@ public class Main {
 
 
         sc.close();
-    }    
+    }
 }
