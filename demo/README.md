@@ -13,6 +13,11 @@ Depuis le dossier `demo` :
 mvn compile exec:java -Dexec.mainClass=fr.uphf.TPJAVA.Main
 ```
 
+Le programme génère des personnes, une planète et ses zones, puis lance une
+simulation sans demander de saisie. Il affiche la planification, le résultat
+et les rapports précédents. Le rapport de la nouvelle mission est sauvegardé
+automatiquement dans la base H2.
+
 ## Lancer les tests
 
 Depuis le dossier `demo` :

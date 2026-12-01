@@ -1,278 +1,124 @@
 package fr.uphf.TPJAVA;
 
 import java.time.LocalDate;
-import java.util.Scanner;
+import java.util.List;
+import java.util.Random;
+import java.util.concurrent.ExecutionException;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import fr.uphf.TPJAVA.GestionMission.FacadeMission;
 import fr.uphf.TPJAVA.GestionMission.Mission;
+import fr.uphf.TPJAVA.GestionMission.RapportMission;
 
-public class Main {
+public final class Main {
+    private static final String[] PLANETES = {
+        "Asterion", "Novara", "Elyria", "Orphée", "Vesper"
+    };
+    private static final String[] TERRAINS = {
+        "plaine", "cratère", "falaise", "glace"
+    };
+    private static final int NOMBRE_ZONES = 5;
+
+    private Main() {
+    }
+
     public static void main(String[] args) {
         System.setProperty("java.util.logging.SimpleFormatter.format", "%5$s%n");
-        Logger LOGGER = Logger.getLogger(Main.class.getName());
+        Logger logger = Logger.getLogger(Main.class.getName());
+        Random aleatoire = new Random();
 
-            
-        
+        try (FacadeMission facade = new FacadeMission()) {
+            afficherRapports(facade.chargerRapports(), logger);
 
-        
-        
-        /*mission.ajouterVehicule(new Rovers(1, "Rover-1", "operationel"));
-        mission.ajouterVehicule(new Drones(2, "Drone-1", "operationel"));
-        mission.ajouterZone(new Zone("plaine", 10));
-        mission.ajouterZone(new Zone("cratère", 15));
-        mission.ajouterZone(new Zone("glace", 20)); 
-
-        
-        
-        LOGGER.info("Points récoltés : " + mission.getPointsRecoltes());
-        
-        LOGGER.info("Durabilité rover : " + mission.getListeVehiculesMission().get(0).getDurabiliteRestante());
-        LOGGER.info("Planète cartographiée : " + astre.getPourcentageExplore() + "%");
-
-        */
-
-        // valeurs de test
-        Inventaire inventaire = new Inventaire();
-
-        Scanner sc = new Scanner(System.in);
-        LOGGER.info("Chargement des données de démonstration...");
-        Cadet cadetTest = new Cadet(0, "Test", "Camille", "000-000-0000", 0);
-        Operateur operateurTest = new Operateur(1, "Test", "Alex", "000-000-0001", 5);
-        DirecteurMission directeurTest = new DirecteurMission(2, "Test", "Morgan", "000-000-0002", 10, 100);
-        inventaire.ajouterCadet(cadetTest);
-        inventaire.ajouterOperateur(operateurTest);
-        inventaire.ajouterDirecteur(directeurTest);
-
-        Rovers roverTest = new Rovers(0, "Rover-Test", "operationel");
-        Drones droneTest = new Drones(1, "Drone-Test", "operationel");
-        inventaire.ajouterRovers(roverTest);
-        inventaire.ajouterEngins(roverTest);
-        inventaire.ajouterDrones(droneTest);
-        inventaire.ajouterEngins(droneTest);
-
-        CorpsCeleste astre = new CorpsCeleste("Astre-Test", true);
-        Zone zoneTest = new Zone("plaine", 10);
-        astre.ajouterZone(zoneTest);
-        astre.ajouterZone(new Zone("cratere", 7));
-
-        FacadeMission facadeMission = new FacadeMission();
-        Mission mission = new Mission("Mission-Test", astre, LocalDate.now(), 50, directeurTest);
-        mission.ajouterCadet(cadetTest);
-        mission.ajouterOperateur(operateurTest);
-        mission.ajouterVehicule(roverTest);
-        mission.ajouterZone(zoneTest);
-        facadeMission.ajouterMission(mission);
-
-        int choix;
-        int c = Inventaire.cadets.size();
-        int o = Inventaire.operateurs.size();
-        int d = Inventaire.directeurs.size();
-        
-        int p = Inventaire.cadets.size() + Inventaire.operateurs.size()
-                + Inventaire.directeurs.size();
-        int e = Inventaire.engins.size();
-
-        do {
-            LOGGER.info("==========================================");
-            LOGGER.info("       SYSTEME DE GESTION SPATIALE");
-            LOGGER.info("==========================================");
-
-            LOGGER.info("\n1. GESTION DES ELEMENTS");
-            LOGGER.info("   1. Ajouter une personne");
-            LOGGER.info("   2. Ajouter un engin");
-            LOGGER.info("   3. Ajouter un corps celeste");
-            LOGGER.info("   4. Ajouter une mission");
-
-            LOGGER.info("\n3. AFFICHAGE DES LISTES");
-            LOGGER.info("   9. Missions planifiees");
-            LOGGER.info("   10. Missions terminees");
-            LOGGER.info("   11. Engins par etat");
-            LOGGER.info("   12. Operateurs disponibles");
-            LOGGER.info("   13. Operateurs occupes");
-            LOGGER.info("   14. Zones explorees");
-            LOGGER.info("   15. Echantillons par type");
-
-            LOGGER.info("\n4. EXPLORATION");
-            LOGGER.info("   16. Afficher le taux d'exploration");
-
-            LOGGER.info("\n0. Quitter");
-            LOGGER.info("==========================================");
-
-            LOGGER.info("Veuillez saisir votre choix : ");
-
-            choix = sc.nextInt();
-
-            switch (choix) {
-
-                case 1:
-                    LOGGER.info("Ajouter une personne");
-                    Personne.ajoutPersonne(inventaire, c, o, d, sc);
-                    inventaire.afficherInventaire();
-                    break;
-
-                case 2:
-                    LOGGER.info("Ajouter un engin");
-                    
-                    Engins.ajoutEngin(inventaire, e, sc);
-                    inventaire.afficherInventaire();
-                    e++;
-                    break;
-
-                case 3:
-                    LOGGER.info("Ajouter un corps celeste");
-
-                    LOGGER.info("Veuillez saisir le nom du corps celeste : ");
-                    String nomAstre = sc.next();
-
-                    LOGGER.info("Ce corps celeste a-t-il une atmosphère ? (true/false)");
-                    boolean atmosphere = sc.nextBoolean();
-                    
-                    astre = new CorpsCeleste(nomAstre, atmosphere);
-
-                    LOGGER.info("Il y a t-il une zone à ajouter ? (true/false)");
-                    boolean ajouterZone = sc.nextBoolean();
-
-                    while (ajouterZone) {
-                        LOGGER.info("Veuillez saisir le type de terrain de la zone : ");
-                        String terrain = sc.next();
-
-                        LOGGER.info("Veuillez saisir l'intérêt scientifique de la zone : ");
-                        int interet = sc.nextInt();
-
-                        Zone zone = new Zone(terrain, interet);
-                        astre.ajouterZone(zone);
-
-                        LOGGER.info("Il y a t-il une autre zone à ajouter ? (true/false)");
-                        ajouterZone = sc.nextBoolean();
-                    }
-                    break;
-
-                case 4:
-                    LOGGER.info("Ajouter une mission");
-
-                    if (astre == null) {
-                        LOGGER.warning("Aucun corps celeste n'est enregistré. Veuillez en ajouter un avant la mission.");
-                        break;
-                    }
-
-                    LOGGER.info("Veuillez saisir le nom de la mission : ");
-                    String nomMission = sc.next();
-
-                    LOGGER.info("Donner l'id du diercteur : ");
-                    int idDirecteur = sc.nextInt();
-
-                    LOGGER.info("Donner le budget de la mission : ");
-                    int budget = sc.nextInt();
-
-                    DirecteurMission directeur = Inventaire.directeurs.get(idDirecteur);
-                    mission = facadeMission.creerMission(
-                        nomMission,
-                        astre,
-                        LocalDate.now(),
-                        budget,
-                        directeur
-                    );
-
-                    LOGGER.info("Veux-tu ajouter des personnes, des engins et des zones à la mission ? (true/false)");
-                    boolean ajouterElements = sc.nextBoolean();
-
-                    while (ajouterElements) {
-                        LOGGER.info("Ajouter un cadet, un operateur, un engin ou une zone ? (1 pour cadet, 2 pour operateur, 3 pour engin, 4 pour zone)");
-                        choix = sc.nextInt();
-
-                        switch (choix) {
-                            case 1:
-                                LOGGER.info("Ajouter un cadet");
-                                LOGGER.info("Donner l'id du cadet : ");
-                                int idCadet = sc.nextInt();
-                                Cadet cadet = Inventaire.cadets.get(idCadet);
-                                mission.ajouterCadet(cadet);
-                                break;
-                            case 2:
-                                LOGGER.info("Ajouter un operateur");
-                                LOGGER.info("Donner l'id de l'operateur : ");
-                                int idOperateur = sc.nextInt();
-                                Operateur operateur = Inventaire.operateurs.get(idOperateur);
-                                mission.ajouterOperateur(operateur);
-                                break;
-                            case 3:
-                                LOGGER.info("Ajouter un engin");
-                                LOGGER.info("Donner l'id de l'engin : ");
-                                int idEngin = sc.nextInt();
-                                Engins engin = Inventaire.engins.get(idEngin);
-                                mission.ajouterVehicule(engin);
-                                break;
-                            case 4:
-                                LOGGER.info("Ajouter une zone");
-                                LOGGER.info("Donner l'id de la zone : ");
-                                int idZone = sc.nextInt();
-                                Zone zone = astre.getCarte().get(idZone);
-                                mission.ajouterZone(zone);
-                                break;
-                            default:
-                                LOGGER.warning("Choix invalide !");
-                        }
-
-                        LOGGER.info("Veux-tu ajouter d'autres éléments à la mission ? (true/false)");
-                        ajouterElements = sc.nextBoolean();
-                    }
-                    break;
-
-                
-
-                case 6:
-                    LOGGER.info("Cloturer automatiquement une mission");
-                    break;
-
-                case 7:
-                    LOGGER.info("Afficher les missions planifiees");
-                    break;
-
-                case 8:
-                    LOGGER.info("Afficher les missions terminees");
-                    break;
-
-                case 9:
-                    LOGGER.info("Afficher les engins par etat");
-                    
-                    break;
-
-                case 10:
-                    LOGGER.info("Afficher les operateurs disponibles");
-                    break;
-
-                case 11:
-                    LOGGER.info("Afficher les operateurs occupes");
-                    break;
-
-                case 12:
-                    LOGGER.info("Afficher les zones explorees");
-                    break;
-
-                case 13:
-                    LOGGER.info("Afficher les echantillons par type");
-
-                    
-                    break;
-
-                case 14:
-                    LOGGER.info("Afficher le taux d'exploration");
-                
-                    break;
-
-                case 0:
-                    LOGGER.info("Au revoir !");
-                    facadeMission.close();
-                    break;
-
-                default:
-                    LOGGER.warning("Choix invalide !");
+            CorpsCeleste planete = new CorpsCeleste(
+                    choisir(PLANETES, aleatoire), aleatoire.nextBoolean());
+            for (int i = 0; i < NOMBRE_ZONES; i++) {
+                String terrain = choisir(TERRAINS, aleatoire);
+                int interet = 5 + aleatoire.nextInt(26);
+                planete.ajouterZone(new Zone(terrain, interet));
             }
 
-        } while (choix != 0);
+            Cadet cadet = new Cadet(1, aleatoire);
+            Operateur operateur = new Operateur(2, aleatoire);
+            DirecteurMission directeur = new DirecteurMission(3, aleatoire, 500);
+            Rovers rover = new Rovers(1, "Rover-" + (1 + aleatoire.nextInt(99)), "operationel");
 
+            String nomMission = "Exploration-" + (1000 + aleatoire.nextInt(9000));
+            Mission mission = facade.creerMission(
+                    nomMission, planete, LocalDate.now(), 500, directeur);
+            mission.ajouterCadet(cadet);
+            mission.ajouterOperateur(operateur);
+            mission.ajouterVehicule(rover);
+            for (Zone zone : planete.getCarte()) {
+                mission.ajouterZone(zone);
+            }
 
-        sc.close();
+            logger.info("Mission préparée : " + mission.getNom()
+                    + " | date : " + mission.getDate()
+                    + " | budget : " + mission.getBudget());
+            logger.info("Planète : " + planete.getNom()
+                    + " | atmosphère : " + (planete.aUneAtmosphere() ? "oui" : "non"));
+            logger.info("Directeur : " + decrire(directeur));
+            logger.info("Cadet : " + decrire(cadet));
+            logger.info("Opérateur : " + decrire(operateur));
+            logger.info("Véhicule : " + rover.getNom());
+            logger.info("Zones prévues :");
+            for (Zone zone : mission.getListeZone()) {
+                logger.info("  Zone " + zone.getId() + " | terrain : " + zone.getTerrain()
+                        + " | intérêt scientifique : " + zone.getInteret());
+            }
+
+            facade.planifierMission(mission);
+            facade.lancerMission(mission);
+
+            try {
+                boolean reussie = facade.attendreFin(mission);
+                logger.info("Simulation terminée : " + (reussie ? "réussite" : "échec"));
+                logger.info("Résultats : " + mission.getNombreZonesExplorees()
+                        + "/" + mission.getListeZone().size() + " zones explorées | "
+                        + mission.getEchantillonsRecoltes().size() + " échantillons | "
+                        + mission.getInteretScientifiqueTotal() + " points d'intérêt.");
+                afficherRapportSauvegarde(facade.chargerRapports(), nomMission, logger);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                logger.log(Level.SEVERE, "Attente de la simulation interrompue.", exception);
+            } catch (ExecutionException exception) {
+                logger.log(Level.SEVERE, "La simulation ou la sauvegarde du rapport a échoué.",
+                        exception.getCause());
+            }
+        } catch (RuntimeException exception) {
+            logger.log(Level.SEVERE, "Impossible d'exécuter la démonstration.", exception);
+        }
+    }
+
+    private static String choisir(String[] choix, Random aleatoire) {
+        return choix[aleatoire.nextInt(choix.length)];
+    }
+
+    private static String decrire(Personne personne) {
+        return personne.getPrenom() + " " + personne.getNom()
+                + " | téléphone : " + personne.getTelephone();
+    }
+
+    private static void afficherRapports(List<RapportMission> rapports, Logger logger) {
+        if (rapports.isEmpty()) {
+            logger.info("Aucun rapport antérieur enregistré.");
+            return;
+        }
+        logger.info("Rapports antérieurs :");
+        for (RapportMission rapport : rapports) {
+            logger.info("  " + rapport.getDateRapport() + " | " + rapport);
+        }
+    }
+
+    private static void afficherRapportSauvegarde(
+            List<RapportMission> rapports, String nomMission, Logger logger) {
+        rapports.stream()
+                .filter(rapport -> rapport.getNomMission().equals(nomMission))
+                .findFirst()
+                .ifPresentOrElse(
+                        rapport -> logger.info("Rapport sauvegardé : " + rapport),
+                        () -> logger.warning("Le rapport de " + nomMission + " est introuvable."));
     }
 }

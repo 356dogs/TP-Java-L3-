@@ -1,11 +1,23 @@
 package fr.uphf.TPJAVA;
 
+import java.util.Objects;
+import java.util.Random;
 import java.util.Scanner;
 import java.util.logging.Logger;
 
 public abstract class Personne {
     
     private static final Logger LOGGER = Logger.getLogger(Personne.class.getName());
+    private static final String[] PRENOMS = {
+        "Alex", "Camille", "Morgan", "Noa", "Charlie", "Sacha", "Mika", "Lou"
+    };
+    private static final String[] NOMS = {
+        "Martin", "Bernard", "Dubois", "Thomas", "Robert", "Richard", "Petit", "Durand"
+    };
+    private static final String[] TELEPHONES = {
+        "000-000-0001", "000-000-0002", "000-000-0003", "000-000-0004",
+        "000-000-0005", "000-000-0006", "000-000-0007", "000-000-0008"
+    };
 
     private int id;
     private String nom;
@@ -17,6 +29,15 @@ public abstract class Personne {
         this.nom = nom;
         this.prenom = prenom;
         this.telephone = telephone;
+    }
+
+    protected Personne(int id, Random random) {
+        this(id, choisir(NOMS, random), choisir(PRENOMS, random), choisir(TELEPHONES, random));
+    }
+
+    private static String choisir(String[] valeurs, Random random) {
+        Random aleatoire = Objects.requireNonNull(random, "Le générateur aléatoire ne peut pas être null.");
+        return valeurs[aleatoire.nextInt(valeurs.length)];
     }
 
     // Getters et setters

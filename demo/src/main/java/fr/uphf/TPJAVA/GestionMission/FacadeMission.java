@@ -104,6 +104,23 @@ public final class FacadeMission implements AutoCloseable {
         return Collections.unmodifiableMap(progressions);
     }
 
+    public boolean attendreFin(Mission mission)
+            throws InterruptedException, ExecutionException {
+        GestionThreadMission execution;
+        synchronized (this) {
+            Mission missionGeree = exigerMissionGeree(mission);
+            execution = executions.get(missionGeree);
+        }
+        if (execution == null) {
+            throw new IllegalStateException("La mission n'a pas encore été lancée.");
+        }
+        return execution.attendreFin();
+    }
+
+    public List<RapportMission> chargerRapports() {
+        return rapports.trouverTous();
+    }
+
     private Mission exigerMissionGeree(Mission mission) {
         Mission missionValidee = Objects.requireNonNull(mission, "La mission ne peut pas être null.");
         if (!missions.contains(missionValidee)) {

@@ -1,5 +1,6 @@
 package fr.uphf.TPJAVA;
 
+import java.util.Random;
 import java.util.logging.Logger;
 
 public class DirecteurMission extends Personne {
@@ -10,6 +11,12 @@ public class DirecteurMission extends Personne {
 
     public DirecteurMission(int id, String nom, String prenom, String telephone, int level, int budget) {
         super(id, nom, prenom, telephone);
+        this.level = 10;
+        this.budget = budget;
+    }
+
+    public DirecteurMission(int id, Random random, int budget) {
+        super(id, random);
         this.level = 10;
         this.budget = budget;
     }

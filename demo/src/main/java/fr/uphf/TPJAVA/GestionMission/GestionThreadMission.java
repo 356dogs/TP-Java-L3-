@@ -118,6 +118,14 @@ public final class GestionThreadMission implements AutoCloseable {
         return execution.get(delai, unite);
     }
 
+    public boolean attendreFin() throws InterruptedException, ExecutionException {
+        Future<Boolean> execution = simulation;
+        if (execution == null) {
+            throw new IllegalStateException("La mission n'a pas encore été lancée.");
+        }
+        return execution.get();
+    }
+
     @Override
     public void close() {
         if (!possedeExecutor) {
