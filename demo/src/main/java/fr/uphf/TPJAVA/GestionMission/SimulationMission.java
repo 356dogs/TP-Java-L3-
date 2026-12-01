@@ -1,9 +1,7 @@
 package fr.uphf.TPJAVA.GestionMission;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.Random;
 import java.util.Optional;
+import java.util.Random;
 
 import fr.uphf.TPJAVA.BoiteAOutil;
 import fr.uphf.TPJAVA.Echantillon;
@@ -62,7 +60,7 @@ public class SimulationMission {
         return echecsCritiques * 100 > mission.getListeZone().size() * Parametre.getTauxChanceEchechMission();
     }
 
-    private synchronized boolean terminer() 
+    private boolean terminer() 
     {
         mission.getCorpsCeleste().mettreAJourPourcentageVisite();
         if(aDepasseLeSeuilDEchec())

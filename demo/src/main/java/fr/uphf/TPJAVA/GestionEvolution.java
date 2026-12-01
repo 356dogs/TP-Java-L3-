@@ -1,6 +1,9 @@
 package fr.uphf.TPJAVA;
 
+import java.util.logging.Logger;
+
 public class GestionEvolution extends Cadet {
+    private static final Logger LOGGER = Logger.getLogger(GestionEvolution.class.getName());
 
     public GestionEvolution(int id, String nom, String prenom, String telephone, int level) {
         super(id, nom, prenom, telephone, level);
@@ -11,7 +14,7 @@ public class GestionEvolution extends Cadet {
             Operateur operateur = new Operateur(getId(), getNom(), getPrenom(), getTelephone(), getLevel());
             
         } else {
-            System.out.println("Le cadet n'a pas le niveau requis pour devenir opérateur.");
+            LOGGER.warning("Le cadet n'a pas le niveau requis pour devenir opérateur.");
         }
     }
 
@@ -19,7 +22,7 @@ public class GestionEvolution extends Cadet {
         if (getLevel() == 15) {
             DirecteurMission directeur = new DirecteurMission(getId(), getNom(), getPrenom(), getTelephone(), getLevel(), 0);
         } else {
-            System.out.println("L'opérateur n'a pas le niveau requis pour devenir directeur de mission.");
+            LOGGER.warning("L'opérateur n'a pas le niveau requis pour devenir directeur de mission.");
         }
     }
 

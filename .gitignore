@@ -23,3 +23,6 @@ demo/target/classes/fr/uphf/TPJAVA/GestionMission/RapportMission.class
 demo/target/classes/fr/uphf/TPJAVA/GestionMission/GestionThreadMission$StatutMission.class
 demo/target/classes/fr/uphf/TPJAVA/GestionMission/GestionThreadMission$EtatMission.class
 demo/target/classes/fr/uphf/TPJAVA/GestionMission/Mission$StatutMission.class
+demo/target/test-classes/fr/uphf/TPJAVA/GestionMission/MissionTest.class
+demo/target/test-classes/fr/uphf/TPJAVA/RoversTest.class
+demo/target/test-classes/fr/uphf/TPJAVA/CorpsCelesteTest.class

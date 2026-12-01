@@ -1,16 +1,24 @@
-# AstroUPHF mission console
+# AstroUPHF - Gestion de missions
 
-From the `demo` directory, start the application with:
+## Prérequis
 
-```text
-mvn exec:java -Dexec.mainClass=fr.uphf.TPJAVA.Main
+- JDK 17 ou version ultérieure
+- Maven
+
+## Lancer le programme
+
+Depuis le dossier `demo` :
+
+```bash
+mvn compile exec:java -Dexec.mainClass=fr.uphf.TPJAVA.Main
 ```
 
-The console can plan sample missions, launch the next scheduled mission or all
-missions that fit the three-thread limit, inspect their status, and list saved
-reports. Simulations run in the background; reports are saved automatically
-when each simulation ends.
+## Lancer les tests
 
-Reports are stored in the H2 database at `data/astro`, relative to the directory
-from which Maven is run. The mission manager shuts down its executor when the
-console exits.
+Depuis le dossier `demo` :
+
+```bash
+mvn test
+```
+
+Les tests JUnit 5 se trouvent dans `src/test/java`.

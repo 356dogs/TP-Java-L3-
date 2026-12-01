@@ -1,7 +1,6 @@
 package fr.uphf.TPJAVA;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Scanner;
 import java.util.logging.Logger;
 
@@ -58,8 +57,7 @@ public class Main {
         astre.ajouterZone(zoneTest);
         astre.ajouterZone(new Zone("cratere", 7));
 
-        FacadeMission facadeMission = new FacadeMission(sc, new ArrayList<>());
-        facadeMission.ajouterCorpsCeleste(astre);
+        FacadeMission facadeMission = new FacadeMission();
         Mission mission = new Mission("Mission-Test", astre, LocalDate.now(), 50, directeurTest);
         mission.ajouterCadet(cadetTest);
         mission.ajouterOperateur(operateurTest);
@@ -82,9 +80,6 @@ public class Main {
             LOGGER.info("   2. Ajouter un engin");
             LOGGER.info("   3. Ajouter un corps celeste");
             LOGGER.info("   4. Ajouter une mission");
-
-            LOGGER.info("\n2. GESTION DES MISSIONS");
-            LOGGER.info("   5. Ouvrir le hub de gestion des missions.");
 
             LOGGER.info("\n3. AFFICHAGE DES LISTES");
             LOGGER.info("   9. Missions planifiees");
@@ -225,7 +220,6 @@ public class Main {
                         LOGGER.info("Il y a t-il une autre zone à ajouter ? (true/false)");
                         ajouterZone = sc.nextBoolean();
                     }
-                    facadeMission.ajouterCorpsCeleste(astre);
                     break;
 
                 case 4:
@@ -246,7 +240,7 @@ public class Main {
                     int budget = sc.nextInt();
 
                     DirecteurMission directeur = Inventaire.directeurs.get(idDirecteur);
-                    mission = new Mission(
+                    mission = facadeMission.creerMission(
                         nomMission,
                         astre,
                         LocalDate.now(),
@@ -297,16 +291,9 @@ public class Main {
                         LOGGER.info("Veux-tu ajouter d'autres éléments à la mission ? (true/false)");
                         ajouterElements = sc.nextBoolean();
                     }
-                    facadeMission.ajouterMission(mission);
                     break;
 
                 
-
-                case 5:
-                    LOGGER.info("Ouverture du hub de gestion des missions");
-                    sc.nextLine();
-                    facadeMission.hub();
-                    break;
 
                 case 6:
                     LOGGER.info("Cloturer automatiquement une mission");

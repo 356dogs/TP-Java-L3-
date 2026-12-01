@@ -140,7 +140,7 @@ public class Mission {
         }
         catch(Exception e)
         {
-            System.out.println("Attention, la mission n'est pas prête a être lancé. (avertissement : "+ e);
+            LOGGER.warning("Attention, la mission n'est pas prête à être lancée : " + e.getMessage());
             return false;
         }
         return true;

@@ -35,7 +35,7 @@ public class CorpsCeleste {
 
     public List<Zone> afficherSelectionnerZones() {
         Scanner sc = new Scanner(System.in);
-        System.out.println("Carte de " + nom + ":");
+        LOGGER.info("Carte de " + nom + ":");
         for (Zone zone : carte) {
             if(zone.aEteCartographie()) {
                 LOGGER.info("Zone ID: " + zone.getId() + ", Terrain: " + zone.getTerrain() + ", Intérêt: " + zone.getInteret());
