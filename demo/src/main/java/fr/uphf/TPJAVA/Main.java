@@ -39,8 +39,7 @@ public class Main {
         LOGGER.info("Chargement des données de démonstration...");
         Cadet cadetTest = new Cadet(0, "Test", "Camille", "000-000-0000", 0);
         Operateur operateurTest = new Operateur(1, "Test", "Alex", "000-000-0001", 5);
-        DirecteurMission directeurTest =
-                new DirecteurMission(2, "Test", "Morgan", "000-000-0002", 10, 100);
+        DirecteurMission directeurTest = new DirecteurMission(2, "Test", "Morgan", "000-000-0002", 10, 100);
         inventaire.ajouterCadet(cadetTest);
         inventaire.ajouterOperateur(operateurTest);
         inventaire.ajouterDirecteur(directeurTest);
@@ -66,6 +65,10 @@ public class Main {
         facadeMission.ajouterMission(mission);
 
         int choix;
+        int c = Inventaire.cadets.size();
+        int o = Inventaire.operateurs.size();
+        int d = Inventaire.directeurs.size();
+        
         int p = Inventaire.cadets.size() + Inventaire.operateurs.size()
                 + Inventaire.directeurs.size();
         int e = Inventaire.engins.size();
@@ -104,92 +107,15 @@ public class Main {
 
                 case 1:
                     LOGGER.info("Ajouter une personne");
-                    LOGGER.info("Veux-tu ajouter un Cadet, un Operateur ou un directeur ? (1 pour Cadet, 2 pour Operateur, 3 pour Directeur)");
-                    choix = sc.nextInt();
-
-                    switch (choix) {
-                        case 1:
-                            LOGGER.info("Ajouter un Cadet");
-
-                            LOGGER.info("Veuillez saisir le nom : ");
-                            String nomCadet = sc.next();
-
-                            LOGGER.info("Veuillez saisir le prénom : ");
-                            String prenomCadet = sc.next();
-
-                            LOGGER.info("Veuillez saisir le téléphone : ");
-                            String telephoneCadet = sc.next();
-                            
-                            Cadet cadet = new Cadet(p, nomCadet, prenomCadet, telephoneCadet, 0);
-                            inventaire.ajouterCadet(cadet);
-
-                            break;
-                        case 2:
-                            LOGGER.info("Ajouter un Operateur");
-
-                            LOGGER.info("Veuillez saisir le nom : ");
-                            String nomOperateur = sc.next();
-
-                            LOGGER.info("Veuillez saisir le prénom : ");
-                            String prenomOperateur = sc.next();
-
-                            LOGGER.info("Veuillez saisir le téléphone : ");
-                            String telephoneOperateur = sc.next();
-                            
-                            Operateur operateur = new Operateur(p, nomOperateur, prenomOperateur, telephoneOperateur, 3);
-                            inventaire.ajouterOperateur(operateur);
-                            break;
-                        case 3:
-                            LOGGER.info("Ajouter un Directeur");
-
-                            LOGGER.info("Veuillez saisir le nom : ");
-                            String nomDirecteur = sc.next();
-
-                            LOGGER.info("Veuillez saisir le prénom : ");
-                            String prenomDirecteur = sc.next();
-
-                            LOGGER.info("Veuillez saisir le téléphone : ");
-                            String telephoneDirecteur = sc.next();
-                            
-                            DirecteurMission directeur = new DirecteurMission(p, nomDirecteur, prenomDirecteur, telephoneDirecteur, 10, 20 );
-                            inventaire.ajouterDirecteur(directeur);
-                            break;
-                        default:
-                            LOGGER.warning("Choix invalide !");
-                    }
-                    p++;
+                    Personne.ajoutPersonne(inventaire, c, o, d, sc);
+                    inventaire.afficherInventaire();
                     break;
 
                 case 2:
                     LOGGER.info("Ajouter un engin");
                     
-                    LOGGER.info("Veux-tu ajouter un roger ou un drone ? (1 pour roger, 2 pour drone)");
-                    choix = sc.nextInt();
-
-                    switch (choix) {
-                        case 1:
-                            LOGGER.info("Ajouter un roger");
-
-                            LOGGER.info("Veuillez saisir le nom du roger : ");
-                            String nomRover = sc.next();
-                            
-                            Rovers roger = new Rovers(e, nomRover, "operationel");
-                            inventaire.ajouterRovers(roger);
-                            inventaire.ajouterEngins(roger);
-                            break;
-                        case 2:
-                            LOGGER.info("Ajouter un drone");
-
-                            LOGGER.info("Veuillez saisir le nom du drone : ");
-                            String nomDrone = sc.next();
-
-                            Drones drone = new Drones(e, nomDrone, "operationel");
-                            inventaire.ajouterDrones(drone);
-                            inventaire.ajouterEngins(drone);
-                            break;
-                        default:
-                            LOGGER.warning("Choix invalide !");
-                    }
+                    Engins.ajoutEngin(inventaire, e, sc);
+                    inventaire.afficherInventaire();
                     e++;
                     break;
 
@@ -348,5 +274,5 @@ public class Main {
 
 
         sc.close();
-    }    
+    }
 }
